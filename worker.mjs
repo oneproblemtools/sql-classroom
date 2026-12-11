@@ -14,4 +14,4 @@ async function request(engine,path,data){
  const demo=new Engine(engine.s,engine.base,{read:async()=>null,write:async()=>{}});
  try{await demo.init();return demo.execute(example.sql)}finally{demo.db?.close()}
 }
-let queue=Promise.resolve();self.onmessage=e=>{const {id,path,data}=e.data;queue=queue.then(async()=>{try{const result=await request(await ready,path,data);self.postMessage({id,result});}catch(err){self.postMessage({id,error:err.message||String(err)});}});};
+let stale=null,queue=Promise.resolve();self.onmessage=e=>{const {id,path,data}=e.data;queue=queue.then(async()=>{try{if(stale)throw stale;const result=await request(await ready,path,data);self.postMessage({id,result});}catch(err){if(err.code==='SQLCLASSROOM_CONFLICT')stale=err;self.postMessage({id,error:err.message||String(err),code:err.code});}});};
