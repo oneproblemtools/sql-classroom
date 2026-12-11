@@ -1,0 +1,398 @@
+[
+  {
+    "id": 1,
+    "topic": "SELECT",
+    "lesson": 4,
+    "question": "Show all student names and cities.",
+    "hints": [
+      "Review lesson 4: SELECT.",
+      "Choose Name and City from Students."
+    ],
+    "solution": "SELECT Name,City FROM Students ORDER BY Student_ID;",
+    "ordered": false
+  },
+  {
+    "id": 2,
+    "topic": "WHERE + AND",
+    "lesson": 7,
+    "question": "Show Lahore students with marks above 80.",
+    "hints": [
+      "Review lesson 7: WHERE + AND.",
+      "Both conditions must hold; use AND."
+    ],
+    "solution": "SELECT Name,Marks FROM Students WHERE City='Lahore' AND Marks>80;",
+    "ordered": false
+  },
+  {
+    "id": 3,
+    "topic": "DISTINCT",
+    "lesson": 9,
+    "question": "List distinct cities alphabetically.",
+    "hints": [
+      "Review lesson 9: DISTINCT.",
+      "Use DISTINCT and ORDER BY City."
+    ],
+    "solution": "SELECT DISTINCT City FROM Students ORDER BY City;",
+    "ordered": true
+  },
+  {
+    "id": 4,
+    "topic": "LIKE",
+    "lesson": 11,
+    "question": "Find names starting with A.",
+    "hints": [
+      "Review lesson 11: LIKE.",
+      "Use LIKE 'A%' and sort by Name."
+    ],
+    "solution": "SELECT Name FROM Students WHERE Name LIKE 'A%' ORDER BY Name;",
+    "ordered": true
+  },
+  {
+    "id": 5,
+    "topic": "BETWEEN",
+    "lesson": 10,
+    "question": "Show marks from 50 to 80.",
+    "hints": [
+      "Review lesson 10: BETWEEN.",
+      "BETWEEN includes both endpoints."
+    ],
+    "solution": "SELECT Name,Marks FROM Students WHERE Marks BETWEEN 50 AND 80 ORDER BY Marks;",
+    "ordered": false
+  },
+  {
+    "id": 6,
+    "topic": "NULL",
+    "lesson": 12,
+    "question": "Find students with no department.",
+    "hints": [
+      "Review lesson 12: NULL.",
+      "Use IS NULL, not = NULL."
+    ],
+    "solution": "SELECT Name FROM Students WHERE Dept_ID IS NULL;",
+    "ordered": false
+  },
+  {
+    "id": 7,
+    "topic": "Arithmetic",
+    "lesson": 6,
+    "question": "Show each student name and hypothetical marks after adding 5 (do not update stored marks).",
+    "hints": [
+      "Review lesson 6: Arithmetic.",
+      "Add 5 to Marks in SELECT, without updating the table."
+    ],
+    "solution": "SELECT Name,Marks+5 AS Bonus FROM Students ORDER BY Student_ID;",
+    "ordered": false
+  },
+  {
+    "id": 8,
+    "topic": "Aggregates",
+    "lesson": 13,
+    "question": "Find total students and average marks rounded to two decimal places.",
+    "hints": [
+      "Review lesson 13: Aggregates.",
+      "COUNT(*) counts rows; ROUND(AVG(Marks),2) gives two decimals."
+    ],
+    "solution": "SELECT COUNT(*) AS Total,ROUND(AVG(Marks),2) AS Average FROM Students;",
+    "ordered": false
+  },
+  {
+    "id": 9,
+    "topic": "GROUP BY",
+    "lesson": 16,
+    "question": "Count students in each city.",
+    "hints": [
+      "Review lesson 16: GROUP BY.",
+      "Group by City and count rows."
+    ],
+    "solution": "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City ORDER BY City;",
+    "ordered": false
+  },
+  {
+    "id": 10,
+    "topic": "HAVING",
+    "lesson": 17,
+    "question": "Find cities with at least three students.",
+    "hints": [
+      "Review lesson 17: HAVING.",
+      "Filter groups with HAVING COUNT(*) >= 3."
+    ],
+    "solution": "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City HAVING COUNT(*)>=3;",
+    "ordered": false
+  },
+  {
+    "id": 11,
+    "topic": "JOIN + NULL",
+    "lesson": 25,
+    "question": "Find names with missing enrollment grades.",
+    "hints": [
+      "Review lesson 25: JOIN + NULL.",
+      "Join Students to Enrollments; filter Grade IS NULL."
+    ],
+    "solution": "SELECT s.Name FROM Students s JOIN Enrollments e ON s.Student_ID=e.Student_ID WHERE e.Grade IS NULL;",
+    "ordered": false
+  },
+  {
+    "id": 12,
+    "topic": "LEFT JOIN",
+    "lesson": 20,
+    "question": "Show all students and their departments.",
+    "hints": [
+      "Review lesson 20: LEFT JOIN.",
+      "Keep every Students row even without a department."
+    ],
+    "solution": "SELECT s.Name,d.Dept_Name FROM Students s LEFT JOIN Departments d ON s.Dept_ID=d.Dept_ID ORDER BY s.Student_ID;",
+    "ordered": false
+  },
+  {
+    "id": 13,
+    "topic": "Unmatched rows",
+    "lesson": 21,
+    "question": "Find departments with no students.",
+    "hints": [
+      "Review lesson 21: Unmatched rows.",
+      "Keep Departments and test for a missing student ID."
+    ],
+    "solution": "SELECT d.Dept_Name FROM Departments d LEFT JOIN Students s ON d.Dept_ID=s.Dept_ID WHERE s.Student_ID IS NULL;",
+    "ordered": false
+  },
+  {
+    "id": 14,
+    "topic": "Multiple JOINs",
+    "lesson": 25,
+    "question": "Show names and course names for each enrollment.",
+    "hints": [
+      "Review lesson 25: Multiple JOINs.",
+      "Connect Students → Enrollments → Courses."
+    ],
+    "solution": "SELECT s.Name,c.Course_Name FROM Students s JOIN Enrollments e ON s.Student_ID=e.Student_ID JOIN Courses c ON e.Course_ID=c.Course_ID ORDER BY s.Student_ID,c.Course_ID;",
+    "ordered": false
+  },
+  {
+    "id": 15,
+    "topic": "CROSS JOIN",
+    "lesson": 23,
+    "question": "Count all possible student/course pairs.",
+    "hints": [
+      "Review lesson 23: CROSS JOIN.",
+      "Count every student/course pair."
+    ],
+    "solution": "SELECT COUNT(*) AS Pairs FROM Students CROSS JOIN Courses;",
+    "ordered": false
+  },
+  {
+    "id": 16,
+    "topic": "Subquery",
+    "lesson": 26,
+    "question": "Find students above average.",
+    "hints": [
+      "Review lesson 26: Subquery.",
+      "Calculate AVG(Marks) in a nested SELECT."
+    ],
+    "solution": "SELECT Name,Marks FROM Students WHERE Marks>(SELECT AVG(Marks) FROM Students) ORDER BY Student_ID;",
+    "ordered": false
+  },
+  {
+    "id": 17,
+    "topic": "NOT EXISTS",
+    "lesson": 27,
+    "question": "Find students with no enrollment.",
+    "hints": [
+      "Review lesson 27: NOT EXISTS.",
+      "Check for absence of an enrollment for each student."
+    ],
+    "solution": "SELECT s.Name FROM Students s WHERE NOT EXISTS (SELECT 1 FROM Enrollments e WHERE e.Student_ID=s.Student_ID) ORDER BY s.Student_ID;",
+    "ordered": false
+  },
+  {
+    "id": 18,
+    "topic": "UNION",
+    "lesson": 28,
+    "question": "Use UNION for Lahore or marks above 80.",
+    "hints": [
+      "Review lesson 28: UNION.",
+      "Combine two SELECT results; UNION removes duplicates."
+    ],
+    "solution": "SELECT Name FROM Students WHERE City='Lahore' UNION SELECT Name FROM Students WHERE Marks>80 ORDER BY Name;",
+    "ordered": false
+  },
+  {
+    "id": 19,
+    "topic": "INTERSECT",
+    "lesson": 28,
+    "question": "Use INTERSECT for Gujranwala and marks above 80.",
+    "hints": [
+      "Review lesson 28: INTERSECT.",
+      "Keep names present in both result sets."
+    ],
+    "solution": "SELECT Name FROM Students WHERE City='Gujranwala' INTERSECT SELECT Name FROM Students WHERE Marks>80 ORDER BY Name;",
+    "ordered": false
+  },
+  {
+    "id": 20,
+    "topic": "EXCEPT",
+    "lesson": 28,
+    "question": "Use EXCEPT for Gujranwala excluding marks above 80.",
+    "hints": [
+      "Review lesson 28: EXCEPT.",
+      "Keep the first list minus the second."
+    ],
+    "solution": "SELECT Name FROM Students WHERE City='Gujranwala' EXCEPT SELECT Name FROM Students WHERE Marks>80;",
+    "ordered": false
+  },
+  {
+    "id": 21,
+    "topic": "CASE",
+    "lesson": 34,
+    "question": "Show each name and Pass for marks >= 50, Fail below 50, Unknown for NULL.",
+    "hints": [
+      "Review lesson 34: CASE.",
+      "Use CASE WHEN Marks >= 50 THEN Pass; otherwise Fail, or Unknown for NULL."
+    ],
+    "solution": "SELECT Name,CASE WHEN Marks>=50 THEN 'Pass' WHEN Marks<50 THEN 'Fail' ELSE 'Unknown' END AS Result FROM Students ORDER BY Student_ID;",
+    "ordered": false
+  },
+  {
+    "id": 22,
+    "topic": "INNER JOIN",
+    "lesson": 19,
+    "question": "Show each matched student name and department name.",
+    "hints": [
+      "Review lesson 19: INNER JOIN.",
+      "Match Dept_ID in both tables."
+    ],
+    "solution": "SELECT s.Name,d.Dept_Name FROM Students s INNER JOIN Departments d ON s.Dept_ID=d.Dept_ID;",
+    "ordered": false
+  },
+  {
+    "id": 23,
+    "topic": "RIGHT JOIN",
+    "lesson": 21,
+    "question": "Show student name and department name, keeping every department even if no students belong to it.",
+    "hints": [
+      "Review lesson 21: RIGHT JOIN.",
+      "Use RIGHT JOIN (or reverse the tables and use LEFT JOIN)."
+    ],
+    "solution": "SELECT s.Name,d.Dept_Name FROM Students s RIGHT JOIN Departments d ON s.Dept_ID=d.Dept_ID;",
+    "ordered": false
+  },
+  {
+    "id": 24,
+    "topic": "FULL OUTER JOIN",
+    "lesson": 22,
+    "question": "Show student name and department name, including unmatched students and departments.",
+    "hints": [
+      "Review lesson 22: FULL OUTER JOIN.",
+      "Preserve both sides with FULL OUTER JOIN."
+    ],
+    "solution": "SELECT s.Name,d.Dept_Name FROM Students s FULL OUTER JOIN Departments d ON s.Dept_ID=d.Dept_ID;",
+    "ordered": false
+  },
+  {
+    "id": 25,
+    "topic": "CROSS JOIN",
+    "lesson": 23,
+    "question": "Show all possible student names and course names as pairs.",
+    "hints": [
+      "Review lesson 23: CROSS JOIN.",
+      "No matching condition is needed."
+    ],
+    "solution": "SELECT s.Name,c.Course_Name FROM Students s CROSS JOIN Courses c;",
+    "ordered": false
+  },
+  {
+    "id": 26,
+    "topic": "SELF JOIN",
+    "lesson": 23,
+    "question": "Show pairs of different students in the same city, smaller Student_ID first, then city. Show each pair once.",
+    "hints": [
+      "Review lesson 23: SELF JOIN.",
+      "Use two aliases for Students; match City and use a.Student_ID < b.Student_ID."
+    ],
+    "solution": "SELECT a.Name,b.Name,a.City FROM Students a JOIN Students b ON a.City=b.City AND a.Student_ID<b.Student_ID;",
+    "ordered": false
+  },
+  {
+    "id": 27,
+    "topic": "NATURAL JOIN",
+    "lesson": 24,
+    "question": "Show matched names and department names using the shared Dept_ID.",
+    "hints": [
+      "Review lesson 24: NATURAL JOIN.",
+      "NATURAL JOIN matches every column with the same name (here Dept_ID)."
+    ],
+    "solution": "SELECT Name,Dept_Name FROM Students NATURAL JOIN Departments;",
+    "ordered": false
+  },
+  {
+    "id": 28,
+    "topic": "Non-equi JOIN",
+    "lesson": 24,
+    "question": "Show Ali’s name and the name of each student with fewer marks than Ali.",
+    "hints": [
+      "Review lesson 24: Non-equi JOIN.",
+      "Join Students to itself using a.Marks > b.Marks; filter a.Student_ID=101."
+    ],
+    "solution": "SELECT a.Name,b.Name FROM Students a JOIN Students b ON a.Marks>b.Marks WHERE a.Student_ID=101;",
+    "ordered": false
+  },
+  {
+    "id": 29,
+    "topic": "ORDER BY",
+    "lesson": 9,
+    "question": "Show names and marks, highest marks first; break ties by Student_ID ascending.",
+    "hints": [
+      "Review lesson 9: ORDER BY.",
+      "Use ORDER BY Marks DESC, Student_ID ASC."
+    ],
+    "solution": "SELECT Name,Marks FROM Students ORDER BY Marks DESC,Student_ID;",
+    "ordered": true
+  },
+  {
+    "id": 30,
+    "topic": "String functions",
+    "lesson": 14,
+    "question": "Show each student name and its uppercase version.",
+    "hints": [
+      "Review lesson 14: String functions.",
+      "Use UPPER(Name) as a second column."
+    ],
+    "solution": "SELECT Name,UPPER(Name) FROM Students;",
+    "ordered": false
+  },
+  {
+    "id": 31,
+    "topic": "Date filtering",
+    "lesson": 15,
+    "question": "Show Student_ID, Course_ID and Enroll_Date for January 2026 enrollments.",
+    "hints": [
+      "Review lesson 15: Date filtering.",
+      "Use the half-open date range 2026-01-01 to before 2026-02-01."
+    ],
+    "solution": "SELECT Student_ID,Course_ID,Enroll_Date FROM Enrollments WHERE Enroll_Date >= '2026-01-01' AND Enroll_Date < '2026-02-01';",
+    "ordered": false
+  },
+  {
+    "id": 32,
+    "topic": "IN subquery",
+    "lesson": 26,
+    "question": "Show names of students in Information Technology.",
+    "hints": [
+      "Review lesson 26: IN subquery.",
+      "Find Dept_ID from Departments using an IN subquery."
+    ],
+    "solution": "SELECT Name FROM Students WHERE Dept_ID IN (SELECT Dept_ID FROM Departments WHERE Dept_Name='Information Technology');",
+    "ordered": false
+  },
+  {
+    "id": 33,
+    "topic": "UNION ALL",
+    "lesson": 28,
+    "question": "List names from Gujranwala together with names scoring above 80; keep duplicates.",
+    "hints": [
+      "Review lesson 28: UNION ALL.",
+      "Use UNION ALL rather than UNION."
+    ],
+    "solution": "SELECT Name FROM Students WHERE City='Gujranwala' UNION ALL SELECT Name FROM Students WHERE Marks>80;",
+    "ordered": false
+  }
+]

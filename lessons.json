@@ -1,0 +1,3911 @@
+[
+ {
+  "id": 1,
+  "title": "What is SQL?",
+  "meaning": "SQL stands for Structured Query Language. It is a language for asking a relational database to read, add, change or remove data.",
+  "why": "Think of a database as a collection of organized registers. SQL tells the database what you want.",
+  "steps": [
+   "SELECT reads data.",
+   "INSERT adds a row.",
+   "UPDATE changes existing rows.",
+   "DELETE removes rows.",
+   "CREATE defines a table."
+  ],
+  "tip": "SQL is not the database itself. SQLite is the database engine that runs the instructions.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT sqlite_version() AS Engine_Version;",
+    "preview": [
+     {
+      "columns": [
+       "Engine_Version"
+      ],
+      "rows": [
+       [
+        "3.46.1"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT * FROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student_ID",
+       "Name",
+       "Age",
+       "City",
+       "Dept_ID",
+       "Marks"
+      ],
+      "rows": [
+       [
+        101,
+        "Ali",
+        20,
+        "Gujranwala",
+        1,
+        85
+       ],
+       [
+        102,
+        "Sara",
+        21,
+        "Lahore",
+        2,
+        92
+       ],
+       [
+        103,
+        "Ahmed",
+        19,
+        "Gujranwala",
+        1,
+        65
+       ],
+       [
+        104,
+        "Ayesha",
+        20,
+        "Sialkot",
+        2,
+        78
+       ],
+       [
+        105,
+        "Usman",
+        22,
+        "Lahore",
+        3,
+        45
+       ],
+       [
+        106,
+        "Fatima",
+        21,
+        "Gujranwala",
+        1,
+        88
+       ],
+       [
+        107,
+        "Hamza",
+        20,
+        "Sialkot",
+        null,
+        55
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "select",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 2,
+  "title": "Our college database",
+  "meaning": "A table stores one kind of information. Each row is a record; each column describes one property.",
+  "why": "We will use the same four tables throughout the course: Students, Departments, Courses and Enrollments.",
+  "steps": [
+   "Student_ID uniquely identifies a student.",
+   "Dept_ID links Students and Courses to Departments.",
+   "Enrollments connects students to courses.",
+   "NULL means a missing or unknown value."
+  ],
+  "tip": "Hamza has no assigned department; Physics has no student. These examples make outer joins easy to see.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT * FROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student_ID",
+       "Name",
+       "Age",
+       "City",
+       "Dept_ID",
+       "Marks"
+      ],
+      "rows": [
+       [
+        101,
+        "Ali",
+        20,
+        "Gujranwala",
+        1,
+        85
+       ],
+       [
+        102,
+        "Sara",
+        21,
+        "Lahore",
+        2,
+        92
+       ],
+       [
+        103,
+        "Ahmed",
+        19,
+        "Gujranwala",
+        1,
+        65
+       ],
+       [
+        104,
+        "Ayesha",
+        20,
+        "Sialkot",
+        2,
+        78
+       ],
+       [
+        105,
+        "Usman",
+        22,
+        "Lahore",
+        3,
+        45
+       ],
+       [
+        106,
+        "Fatima",
+        21,
+        "Gujranwala",
+        1,
+        88
+       ],
+       [
+        107,
+        "Hamza",
+        20,
+        "Sialkot",
+        null,
+        55
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT * FROM Departments ORDER BY Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Dept_ID",
+       "Dept_Name"
+      ],
+      "rows": [
+       [
+        1,
+        "Computer Science"
+       ],
+       [
+        2,
+        "Information Technology"
+       ],
+       [
+        3,
+        "Mathematics"
+       ],
+       [
+        4,
+        "Physics"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT * FROM Courses ORDER BY Course_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Course_ID",
+       "Course_Name",
+       "Dept_ID",
+       "Credit_Hours"
+      ],
+      "rows": [
+       [
+        "C01",
+        "Database",
+        1,
+        3
+       ],
+       [
+        "C02",
+        "Programming",
+        1,
+        4
+       ],
+       [
+        "C03",
+        "Networking",
+        2,
+        3
+       ],
+       [
+        "C04",
+        "Calculus",
+        3,
+        3
+       ],
+       [
+        "C05",
+        "Electronics",
+        4,
+        3
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 4",
+    "sql": "SELECT * FROM Enrollments ORDER BY Student_ID, Course_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student_ID",
+       "Course_ID",
+       "Enroll_Date",
+       "Grade"
+      ],
+      "rows": [
+       [
+        101,
+        "C01",
+        "2026-01-10",
+        "A"
+       ],
+       [
+        101,
+        "C02",
+        "2026-01-12",
+        "B"
+       ],
+       [
+        102,
+        "C03",
+        "2026-01-10",
+        "A"
+       ],
+       [
+        103,
+        "C01",
+        "2026-01-11",
+        "C"
+       ],
+       [
+        104,
+        "C03",
+        "2026-01-12",
+        "B"
+       ],
+       [
+        106,
+        "C01",
+        "2026-01-10",
+        "A"
+       ],
+       [
+        106,
+        "C02",
+        "2026-01-15",
+        null
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "schema",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 3,
+  "title": "Relationships and enrollment",
+  "meaning": "A primary key identifies a row. A foreign key refers to a key in a related table.",
+  "why": "A student can take several courses and a course can have several students. Enrollments stores each student-course pair.",
+  "steps": [
+   "Departments to Students: one-to-many; a student may have no department.",
+   "Departments to Courses: each course belongs to one department.",
+   "Students and Courses: many-to-many, resolved by Enrollments.",
+   "The enrollment key is (Student_ID, Course_ID) under our one-enrollment-per-course rule."
+  ],
+  "tip": "A foreign key is not necessarily unique. A composite key has multiple columns.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "PRAGMA table_info(Enrollments);",
+    "preview": [
+     {
+      "columns": [
+       "cid",
+       "name",
+       "type",
+       "notnull",
+       "dflt_value",
+       "pk"
+      ],
+      "rows": [
+       [
+        0,
+        "Student_ID",
+        "INTEGER",
+        1,
+        null,
+        1
+       ],
+       [
+        1,
+        "Course_ID",
+        "VARCHAR(5)",
+        1,
+        null,
+        2
+       ],
+       [
+        2,
+        "Enroll_Date",
+        "DATE",
+        1,
+        null,
+        0
+       ],
+       [
+        3,
+        "Grade",
+        "VARCHAR(2)",
+        0,
+        null,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "PRAGMA foreign_key_list(Enrollments);",
+    "preview": [
+     {
+      "columns": [
+       "id",
+       "seq",
+       "table",
+       "from",
+       "to",
+       "on_update",
+       "on_delete",
+       "match"
+      ],
+      "rows": [
+       [
+        0,
+        0,
+        "Courses",
+        "Course_ID",
+        "Course_ID",
+        "NO ACTION",
+        "NO ACTION",
+        "NONE"
+       ],
+       [
+        1,
+        0,
+        "Students",
+        "Student_ID",
+        "Student_ID",
+        "NO ACTION",
+        "NO ACTION",
+        "NONE"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT * FROM Enrollments ORDER BY Student_ID, Course_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student_ID",
+       "Course_ID",
+       "Enroll_Date",
+       "Grade"
+      ],
+      "rows": [
+       [
+        101,
+        "C01",
+        "2026-01-10",
+        "A"
+       ],
+       [
+        101,
+        "C02",
+        "2026-01-12",
+        "B"
+       ],
+       [
+        102,
+        "C03",
+        "2026-01-10",
+        "A"
+       ],
+       [
+        103,
+        "C01",
+        "2026-01-11",
+        "C"
+       ],
+       [
+        104,
+        "C03",
+        "2026-01-12",
+        "B"
+       ],
+       [
+        106,
+        "C01",
+        "2026-01-10",
+        "A"
+       ],
+       [
+        106,
+        "C02",
+        "2026-01-15",
+        null
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "schema",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 4,
+  "title": "SELECT: read all or chosen columns",
+  "meaning": "SELECT retrieves data without changing the table.",
+  "why": "Ask for all information or only the columns you need.",
+  "steps": [
+   "SELECT tells SQLite what to display.",
+   "* means all columns.",
+   "FROM identifies the table.",
+   "A comma separates selected columns."
+  ],
+  "tip": "Without ORDER BY, row order is not guaranteed.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT * FROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student_ID",
+       "Name",
+       "Age",
+       "City",
+       "Dept_ID",
+       "Marks"
+      ],
+      "rows": [
+       [
+        101,
+        "Ali",
+        20,
+        "Gujranwala",
+        1,
+        85
+       ],
+       [
+        102,
+        "Sara",
+        21,
+        "Lahore",
+        2,
+        92
+       ],
+       [
+        103,
+        "Ahmed",
+        19,
+        "Gujranwala",
+        1,
+        65
+       ],
+       [
+        104,
+        "Ayesha",
+        20,
+        "Sialkot",
+        2,
+        78
+       ],
+       [
+        105,
+        "Usman",
+        22,
+        "Lahore",
+        3,
+        45
+       ],
+       [
+        106,
+        "Fatima",
+        21,
+        "Gujranwala",
+        1,
+        88
+       ],
+       [
+        107,
+        "Hamza",
+        20,
+        "Sialkot",
+        null,
+        55
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name FROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ali"
+       ],
+       [
+        "Sara"
+       ],
+       [
+        "Ahmed"
+       ],
+       [
+        "Ayesha"
+       ],
+       [
+        "Usman"
+       ],
+       [
+        "Fatima"
+       ],
+       [
+        "Hamza"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT Name, Marks\nFROM Students\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        85
+       ],
+       [
+        "Sara",
+        92
+       ],
+       [
+        "Ahmed",
+        65
+       ],
+       [
+        "Ayesha",
+        78
+       ],
+       [
+        "Usman",
+        45
+       ],
+       [
+        "Fatima",
+        88
+       ],
+       [
+        "Hamza",
+        55
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "select",
+  "practice": [
+   "Display only Name and City.",
+   "SELECT Name, City FROM Students ORDER BY Student_ID;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 5,
+  "title": "WHERE: choose matching rows",
+  "meaning": "WHERE keeps rows whose condition is true.",
+  "why": "Show only students who live in Lahore.",
+  "steps": [
+   "FROM identifies the original table.",
+   "WHERE City = 'Lahore' checks each row.",
+   "SELECT displays Name and City for selected rows."
+  ],
+  "tip": "Put text values in single quotes. Numeric values normally do not need quotes.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, City FROM Students WHERE City='Lahore' ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "City"
+      ],
+      "rows": [
+       [
+        "Sara",
+        "Lahore"
+       ],
+       [
+        "Usman",
+        "Lahore"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "filter",
+  "practice": [
+   "Find students from Sialkot.",
+   "SELECT Name, City FROM Students WHERE City = 'Sialkot' ORDER BY Student_ID;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 6,
+  "title": "Comparison and arithmetic operators",
+  "meaning": "Comparison operators test values; arithmetic operators calculate values.",
+  "why": "Find students above 80 marks or calculate hypothetical bonus marks.",
+  "steps": [
+   "= means equal, <> means not equal.",
+   "> and < mean greater and smaller.",
+   ">= and <= include equality.",
+   "+ - * / % perform arithmetic."
+  ],
+  "tip": "A calculated SELECT column does not modify stored marks.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, Marks FROM Students\nWHERE Marks > 80 ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        85
+       ],
+       [
+        "Sara",
+        92
+       ],
+       [
+        "Fatima",
+        88
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name, Marks, Marks + 5 AS Bonus_Marks\nFROM Students WHERE Student_ID IN (101, 103)\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks",
+       "Bonus_Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        85,
+        90
+       ],
+       [
+        "Ahmed",
+        65,
+        70
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "marks",
+  "practice": [
+   "Show students with marks below 50.",
+   "SELECT Name, Marks FROM Students WHERE Marks < 50;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 7,
+  "title": "AND, OR and NOT",
+  "meaning": "Logical operators combine or reverse conditions.",
+  "why": "Find students from Gujranwala who also scored above 80.",
+  "steps": [
+   "AND requires both conditions.",
+   "OR requires at least one condition.",
+   "NOT reverses true and false; NULL can give unknown."
+  ],
+  "tip": "WHERE keeps TRUE, not FALSE or UNKNOWN.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, City, Marks FROM Students\nWHERE City = 'Gujranwala' AND Marks > 80\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "City",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Gujranwala",
+        85
+       ],
+       [
+        "Fatima",
+        "Gujranwala",
+        88
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "and",
+  "practice": [
+   "Show students in Lahore with marks above 80.",
+   "SELECT Name, Marks FROM Students WHERE City='Lahore' AND Marks>80;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 8,
+  "title": "OR, NOT and brackets",
+  "meaning": "Parentheses make the intended grouping of conditions clear.",
+  "why": "Choose students from either of two cities, or exclude a city.",
+  "steps": [
+   "OR can accept two alternative cities.",
+   "NOT excludes rows where a non-NULL condition is true.",
+   "AND is evaluated before OR unless parentheses change the grouping."
+  ],
+  "tip": "Use parentheses to avoid ambiguity.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, City FROM Students\nWHERE City = 'Lahore' OR City = 'Sialkot'\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "City"
+      ],
+      "rows": [
+       [
+        "Sara",
+        "Lahore"
+       ],
+       [
+        "Ayesha",
+        "Sialkot"
+       ],
+       [
+        "Usman",
+        "Lahore"
+       ],
+       [
+        "Hamza",
+        "Sialkot"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name, City FROM Students\nWHERE NOT (City = 'Lahore') ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "City"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Gujranwala"
+       ],
+       [
+        "Ahmed",
+        "Gujranwala"
+       ],
+       [
+        "Ayesha",
+        "Sialkot"
+       ],
+       [
+        "Fatima",
+        "Gujranwala"
+       ],
+       [
+        "Hamza",
+        "Sialkot"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT Name, City, Marks FROM Students\nWHERE (City = 'Lahore' OR City = 'Gujranwala')\n  AND Marks >= 80 ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "City",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Gujranwala",
+        85
+       ],
+       [
+        "Sara",
+        "Lahore",
+        92
+       ],
+       [
+        "Fatima",
+        "Gujranwala",
+        88
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "logic",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 9,
+  "title": "DISTINCT and ORDER BY",
+  "meaning": "DISTINCT removes repeated result rows; ORDER BY sorts the output.",
+  "why": "Get a list of cities without duplicates or rank students by marks.",
+  "steps": [
+   "DISTINCT applies to the entire selected combination.",
+   "ASC sorts from smallest to largest.",
+   "DESC sorts from largest to smallest.",
+   "A second sort column breaks ties."
+  ],
+  "tip": "DISTINCT does not delete data.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT DISTINCT City FROM Students ORDER BY City;",
+    "preview": [
+     {
+      "columns": [
+       "City"
+      ],
+      "rows": [
+       [
+        "Gujranwala"
+       ],
+       [
+        "Lahore"
+       ],
+       [
+        "Sialkot"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name, Marks FROM Students\nORDER BY Marks DESC, Student_ID ASC;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Sara",
+        92
+       ],
+       [
+        "Fatima",
+        88
+       ],
+       [
+        "Ali",
+        85
+       ],
+       [
+        "Ayesha",
+        78
+       ],
+       [
+        "Ahmed",
+        65
+       ],
+       [
+        "Hamza",
+        55
+       ],
+       [
+        "Usman",
+        45
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "sort",
+  "practice": [
+   "List distinct cities alphabetically.",
+   "SELECT DISTINCT City FROM Students ORDER BY City;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 10,
+  "title": "BETWEEN, IN and LIMIT",
+  "meaning": "BETWEEN tests a range, IN tests membership and LIMIT restricts row count.",
+  "why": "Find a marks range, a group of cities or the top three results.",
+  "steps": [
+   "BETWEEN 65 AND 85 includes both endpoints.",
+   "IN is a compact alternative to repeated OR comparisons.",
+   "ORDER BY determines the top rows before LIMIT."
+  ],
+  "tip": "Use ORDER BY with LIMIT for a predictable top-N result.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, Marks FROM Students\nWHERE Marks BETWEEN 65 AND 85\nORDER BY Marks;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ahmed",
+        65
+       ],
+       [
+        "Ayesha",
+        78
+       ],
+       [
+        "Ali",
+        85
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name, City FROM Students\nWHERE City IN ('Lahore', 'Sialkot')\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "City"
+      ],
+      "rows": [
+       [
+        "Sara",
+        "Lahore"
+       ],
+       [
+        "Ayesha",
+        "Sialkot"
+       ],
+       [
+        "Usman",
+        "Lahore"
+       ],
+       [
+        "Hamza",
+        "Sialkot"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT Name, Marks FROM Students\nORDER BY Marks DESC, Student_ID LIMIT 3;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Sara",
+        92
+       ],
+       [
+        "Fatima",
+        88
+       ],
+       [
+        "Ali",
+        85
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": [
+   "Show names with marks from 50 to 80.",
+   "SELECT Name,Marks FROM Students WHERE Marks BETWEEN 50 AND 80 ORDER BY Marks;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 11,
+  "title": "LIKE and wildcards",
+  "meaning": "LIKE matches a text pattern.",
+  "why": "Find names beginning with a letter or containing a pattern.",
+  "steps": [
+   "% matches zero or more characters.",
+   "_ matches exactly one character.",
+   "In SQLite, ordinary ASCII LIKE is case-insensitive by default."
+  ],
+  "tip": "LIKE is not the same as equality.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name FROM Students\nWHERE Name LIKE 'A%' ORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ahmed"
+       ],
+       [
+        "Ali"
+       ],
+       [
+        "Ayesha"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name FROM Students\nWHERE Name LIKE '_a%' ORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Fatima"
+       ],
+       [
+        "Hamza"
+       ],
+       [
+        "Sara"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": [
+   "Find names starting with A.",
+   "SELECT Name FROM Students WHERE Name LIKE 'A%' ORDER BY Name;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 12,
+  "title": "NULL and aliases",
+  "meaning": "NULL represents a missing or unknown value. AS gives a temporary name to a column or table.",
+  "why": "Find students without departments and display a readable heading.",
+  "steps": [
+   "IS NULL tests for missing values.",
+   "IS NOT NULL tests for present values.",
+   "COALESCE chooses the first non-NULL argument.",
+   "AS changes the result heading, not the schema."
+  ],
+  "tip": "Never use = NULL to test missing data.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, Dept_ID FROM Students\nWHERE Dept_ID IS NULL;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Dept_ID"
+      ],
+      "rows": [
+       [
+        "Hamza",
+        null
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name, COALESCE(CAST(Dept_ID AS TEXT),\n       'Unassigned') AS Department_Code\nFROM Students WHERE Student_ID IN (101,107)\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Department_Code"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "1"
+       ],
+       [
+        "Hamza",
+        "Unassigned"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": [
+   "Find students with no department.",
+   "SELECT Name FROM Students WHERE Dept_ID IS NULL;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 13,
+  "title": "Aggregate functions",
+  "meaning": "An aggregate summarizes many rows into one value.",
+  "why": "Count students, calculate average marks and find the highest mark.",
+  "steps": [
+   "COUNT(*) counts rows.",
+   "COUNT(column) skips NULLs.",
+   "SUM adds values.",
+   "AVG finds the mean.",
+   "MIN and MAX find the smallest and largest values."
+  ],
+  "tip": "Most aggregates ignore NULL; COUNT(*) counts every row.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT COUNT(*) AS Total, SUM(Marks) AS Sum_Marks,\n       ROUND(AVG(Marks), 2) AS Average,\n       MIN(Marks) AS Lowest, MAX(Marks) AS Highest\nFROM Students;",
+    "preview": [
+     {
+      "columns": [
+       "Total",
+       "Sum_Marks",
+       "Average",
+       "Lowest",
+       "Highest"
+      ],
+      "rows": [
+       [
+        7,
+        508,
+        72.57,
+        45,
+        92
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT COUNT(*) AS All_Students,\n       COUNT(Dept_ID) AS Assigned,\n       COUNT(DISTINCT Dept_ID) AS Departments_Used\nFROM Students;",
+    "preview": [
+     {
+      "columns": [
+       "All_Students",
+       "Assigned",
+       "Departments_Used"
+      ],
+      "rows": [
+       [
+        7,
+        6,
+        3
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "aggregate",
+  "practice": [
+   "Find total students and average marks.",
+   "SELECT COUNT(*) AS Total,ROUND(AVG(Marks),2) AS Average FROM Students;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 14,
+  "title": "String and numeric functions",
+  "meaning": "Functions return a calculated value.",
+  "why": "Format names, round marks and perform small calculations.",
+  "steps": [
+   "UPPER and LOWER change text case.",
+   "LENGTH counts characters.",
+   "TRIM removes surrounding spaces; SUBSTR extracts text.",
+   "ROUND, ABS and % perform numeric operations."
+  ],
+  "tip": "Functions in SELECT do not alter stored data.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, UPPER(Name) AS Upper_Name,\n       LOWER(Name) AS Lower_Name, LENGTH(Name) AS Letters\nFROM Students WHERE Student_ID IN (101,102,106)\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Upper_Name",
+       "Lower_Name",
+       "Letters"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "ALI",
+        "ali",
+        3
+       ],
+       [
+        "Sara",
+        "SARA",
+        "sara",
+        4
+       ],
+       [
+        "Fatima",
+        "FATIMA",
+        "fatima",
+        6
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT TRIM('  Ali  ') AS Clean_Name,\n       SUBSTR('Database',1,4) AS First_Four,\n       REPLACE('DBMS','DB','Data') AS Replaced,\n       'Ali' || ' Khan' AS Full_Name;",
+    "preview": [
+     {
+      "columns": [
+       "Clean_Name",
+       "First_Four",
+       "Replaced",
+       "Full_Name"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Data",
+        "DataMS",
+        "Ali Khan"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT ROUND(72.567,2) AS Rounded,\n       ABS(-15) AS Positive, 17 % 5 AS Remainder;",
+    "preview": [
+     {
+      "columns": [
+       "Rounded",
+       "Positive",
+       "Remainder"
+      ],
+      "rows": [
+       [
+        72.57,
+        15,
+        2
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 15,
+  "title": "Dates and time",
+  "meaning": "SQLite commonly stores dates as ISO text (YYYY-MM-DD) and provides date functions.",
+  "why": "Select enrollments in January or calculate a date seven days later.",
+  "steps": [
+   "Use consistent ISO dates.",
+   ">= start and < next month defines a month range.",
+   "strftime extracts a formatted part.",
+   "date with a modifier returns a new date."
+  ],
+  "tip": "Date syntax differs between database engines.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Student_ID, Course_ID, Enroll_Date\nFROM Enrollments\nWHERE Enroll_Date >= '2026-01-01'\n  AND Enroll_Date < '2026-02-01'\nORDER BY Student_ID, Course_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student_ID",
+       "Course_ID",
+       "Enroll_Date"
+      ],
+      "rows": [
+       [
+        101,
+        "C01",
+        "2026-01-10"
+       ],
+       [
+        101,
+        "C02",
+        "2026-01-12"
+       ],
+       [
+        102,
+        "C03",
+        "2026-01-10"
+       ],
+       [
+        103,
+        "C01",
+        "2026-01-11"
+       ],
+       [
+        104,
+        "C03",
+        "2026-01-12"
+       ],
+       [
+        106,
+        "C01",
+        "2026-01-10"
+       ],
+       [
+        106,
+        "C02",
+        "2026-01-15"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT strftime('%Y','2026-01-10') AS Year,\n       date('2026-01-10','+7 days') AS Next_Week;",
+    "preview": [
+     {
+      "columns": [
+       "Year",
+       "Next_Week"
+      ],
+      "rows": [
+       [
+        "2026",
+        "2026-01-17"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 16,
+  "title": "GROUP BY: make groups",
+  "meaning": "GROUP BY combines rows with equal grouping values.",
+  "why": "Count students in each city instead of counting everyone together.",
+  "steps": [
+   "Read the input rows.",
+   "Put rows with equal City into the same group.",
+   "COUNT(*) produces one count per group.",
+   "ORDER BY controls result ordering."
+  ],
+  "tip": "Select grouped columns or aggregates for portable SQL.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT City, COUNT(*) AS Students_Count\nFROM Students GROUP BY City ORDER BY City;",
+    "preview": [
+     {
+      "columns": [
+       "City",
+       "Students_Count"
+      ],
+      "rows": [
+       [
+        "Gujranwala",
+        3
+       ],
+       [
+        "Lahore",
+        2
+       ],
+       [
+        "Sialkot",
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Dept_ID, ROUND(AVG(Marks),2) AS Average\nFROM Students GROUP BY Dept_ID ORDER BY Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Dept_ID",
+       "Average"
+      ],
+      "rows": [
+       [
+        null,
+        55.0
+       ],
+       [
+        1,
+        79.33
+       ],
+       [
+        2,
+        85.0
+       ],
+       [
+        3,
+        45.0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "group",
+  "practice": [
+   "Count students in each city.",
+   "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City ORDER BY City;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 17,
+  "title": "HAVING: filter the groups",
+  "meaning": "HAVING filters the groups made by GROUP BY.",
+  "why": "Find cities with at least two students whose marks exceed 60.",
+  "steps": [
+   "WHERE filters individual students first.",
+   "GROUP BY forms city groups.",
+   "COUNT counts qualifying rows per city.",
+   "HAVING filters those groups."
+  ],
+  "tip": "WHERE cannot replace HAVING for aggregate conditions.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT City, COUNT(*) AS Qualified\nFROM Students WHERE Marks > 60\nGROUP BY City HAVING COUNT(*) >= 2\nORDER BY City;",
+    "preview": [
+     {
+      "columns": [
+       "City",
+       "Qualified"
+      ],
+      "rows": [
+       [
+        "Gujranwala",
+        3
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "having",
+  "practice": [
+   "Show cities with at least 3 students.",
+   "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City HAVING COUNT(*)>=3;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 18,
+  "title": "JOIN: connect tables",
+  "meaning": "A join combines rows from related tables using a matching condition.",
+  "why": "Students contains department numbers; Departments contains the names.",
+  "steps": [
+   "FROM Students AS s identifies the left table.",
+   "JOIN Departments AS d identifies the right table.",
+   "ON s.Dept_ID = d.Dept_ID matches keys.",
+   "SELECT s.Name,d.Dept_Name shows information from both."
+  ],
+  "tip": "A department may match several students, so joins can repeat values.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name AS Student, d.Dept_Name AS Department\nFROM Students AS s\nINNER JOIN Departments AS d\n  ON s.Dept_ID = d.Dept_ID\nORDER BY COALESCE(s.Student_ID, 999), d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student",
+       "Department"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "join-inner",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 19,
+  "title": "INNER JOIN",
+  "meaning": "Return matching student and department pairs.",
+  "why": "Compare the same Students and Departments tables in each join.",
+  "steps": [
+   "Match equal department IDs.",
+   "Keep only pairs that match.",
+   "Hamza and Physics are absent."
+  ],
+  "tip": "There are six matching rows in the original database.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name AS Student, d.Dept_Name AS Department\nFROM Students AS s\nINNER JOIN Departments AS d\n  ON s.Dept_ID = d.Dept_ID\nORDER BY COALESCE(s.Student_ID, 999), d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student",
+       "Department"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "join-inner",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 20,
+  "title": "LEFT OUTER JOIN",
+  "meaning": "Keep all students, even if no department matches.",
+  "why": "Compare the same Students and Departments tables in each join.",
+  "steps": [
+   "Find matching department rows.",
+   "Keep each unmatched left row.",
+   "Use NULL for missing right-side columns."
+  ],
+  "tip": "Hamza appears with a NULL department.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name AS Student, d.Dept_Name AS Department\nFROM Students AS s\nLEFT OUTER JOIN Departments AS d\n  ON s.Dept_ID = d.Dept_ID\nORDER BY COALESCE(s.Student_ID, 999), d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student",
+       "Department"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ],
+       [
+        "Hamza",
+        null
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "join-left",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 21,
+  "title": "RIGHT OUTER JOIN",
+  "meaning": "Keep all departments, even when no student matches.",
+  "why": "Compare the same Students and Departments tables in each join.",
+  "steps": [
+   "Find matching student rows.",
+   "Keep each unmatched right row.",
+   "Use NULL for missing left-side columns."
+  ],
+  "tip": "Physics appears with a NULL student. SQLite 3.39+ is needed.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name AS Student, d.Dept_Name AS Department\nFROM Students AS s\nRIGHT OUTER JOIN Departments AS d\n  ON s.Dept_ID = d.Dept_ID\nORDER BY COALESCE(s.Student_ID, 999), d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student",
+       "Department"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ],
+       [
+        null,
+        "Physics"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "join-right",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 22,
+  "title": "FULL OUTER JOIN",
+  "meaning": "Keep matches and unmatched rows from both sides.",
+  "why": "Compare the same Students and Departments tables in each join.",
+  "steps": [
+   "Find all matching pairs.",
+   "Add unmatched students.",
+   "Add unmatched departments."
+  ],
+  "tip": "Both Hamza and Physics appear. SQLite 3.39+ is needed.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name AS Student, d.Dept_Name AS Department\nFROM Students AS s\nFULL OUTER JOIN Departments AS d\n  ON s.Dept_ID = d.Dept_ID\nORDER BY COALESCE(s.Student_ID, 999), d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student",
+       "Department"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ],
+       [
+        "Hamza",
+        null
+       ],
+       [
+        null,
+        "Physics"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "join-full",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 23,
+  "title": "CROSS JOIN and SELF JOIN",
+  "meaning": "CROSS JOIN produces every possible pair; SELF JOIN joins a table to itself using different aliases.",
+  "why": "Pair every student with every department, or compare students in the same city.",
+  "steps": [
+   "CROSS JOIN has no matching requirement.",
+   "7 students × 4 departments = 28 pairs.",
+   "A self join uses aliases a and b for the same table.",
+   "a.Student_ID < b.Student_ID avoids self-pairs and mirrored duplicates."
+  ],
+  "tip": "A CROSS JOIN can produce a very large result.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name, d.Dept_Name\nFROM Students s CROSS JOIN Departments d\nORDER BY s.Student_ID,d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Dept_Name"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Ali",
+        "Information Technology"
+       ],
+       [
+        "Ali",
+        "Mathematics"
+       ],
+       [
+        "Ali",
+        "Physics"
+       ],
+       [
+        "Sara",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Sara",
+        "Mathematics"
+       ],
+       [
+        "Sara",
+        "Physics"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ahmed",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Mathematics"
+       ],
+       [
+        "Ahmed",
+        "Physics"
+       ],
+       [
+        "Ayesha",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Ayesha",
+        "Mathematics"
+       ],
+       [
+        "Ayesha",
+        "Physics"
+       ],
+       [
+        "Usman",
+        "Computer Science"
+       ],
+       [
+        "Usman",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Usman",
+        "Physics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ],
+       [
+        "Fatima",
+        "Information Technology"
+       ],
+       [
+        "Fatima",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Physics"
+       ],
+       [
+        "Hamza",
+        "Computer Science"
+       ],
+       [
+        "Hamza",
+        "Information Technology"
+       ],
+       [
+        "Hamza",
+        "Mathematics"
+       ],
+       [
+        "Hamza",
+        "Physics"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT a.Name AS Student_A, b.Name AS Student_B,\n       a.City\nFROM Students a JOIN Students b\n  ON a.City = b.City AND a.Student_ID < b.Student_ID\nORDER BY a.Student_ID,b.Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student_A",
+       "Student_B",
+       "City"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Ahmed",
+        "Gujranwala"
+       ],
+       [
+        "Ali",
+        "Fatima",
+        "Gujranwala"
+       ],
+       [
+        "Sara",
+        "Usman",
+        "Lahore"
+       ],
+       [
+        "Ahmed",
+        "Fatima",
+        "Gujranwala"
+       ],
+       [
+        "Ayesha",
+        "Hamza",
+        "Sialkot"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "cross",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 24,
+  "title": "NATURAL, equi and non-equi joins",
+  "meaning": "NATURAL JOIN automatically uses all common column names; an equi-join uses equality; a non-equi join uses another comparison.",
+  "why": "Connect students to departments or compare marks between students.",
+  "steps": [
+   "NATURAL JOIN currently matches Dept_ID.",
+   "An explicit ON a = b is an equi-join.",
+   "ON a.Marks > b.Marks is a non-equi join."
+  ],
+  "tip": "Prefer explicit ON in real projects; NATURAL JOIN may change meaning when columns are added.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, Dept_Name\nFROM Students NATURAL JOIN Departments\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Dept_Name"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT s.Name AS Student, d.Dept_Name AS Department\nFROM Students AS s\nINNER JOIN Departments AS d\n  ON s.Dept_ID = d.Dept_ID\nORDER BY COALESCE(s.Student_ID, 999), d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Student",
+       "Department"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT a.Name AS Higher, b.Name AS Lower\nFROM Students a JOIN Students b\n  ON a.Marks > b.Marks\nWHERE a.Student_ID = 101\nORDER BY b.Marks DESC;",
+    "preview": [
+     {
+      "columns": [
+       "Higher",
+       "Lower"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Ayesha"
+       ],
+       [
+        "Ali",
+        "Ahmed"
+       ],
+       [
+        "Ali",
+        "Hamza"
+       ],
+       [
+        "Ali",
+        "Usman"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 25,
+  "title": "Three-table joins and outer-join filters",
+  "meaning": "Multiple joins connect more than two tables.",
+  "why": "Display the student name, course name and grade together.",
+  "steps": [
+   "Match Students to Enrollments by Student_ID.",
+   "Match Enrollments to Courses by Course_ID.",
+   "An ON filter limits right-side matches in a LEFT JOIN.",
+   "A WHERE filter can remove unmatched rows after the join."
+  ],
+  "tip": "A filter on right-side columns in WHERE may turn a LEFT JOIN into inner-join-like output.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name, c.Course_Name, e.Grade\nFROM Students s\nJOIN Enrollments e ON s.Student_ID=e.Student_ID\nJOIN Courses c ON e.Course_ID=c.Course_ID\nORDER BY s.Student_ID,c.Course_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Course_Name",
+       "Grade"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Database",
+        "A"
+       ],
+       [
+        "Ali",
+        "Programming",
+        "B"
+       ],
+       [
+        "Sara",
+        "Networking",
+        "A"
+       ],
+       [
+        "Ahmed",
+        "Database",
+        "C"
+       ],
+       [
+        "Ayesha",
+        "Networking",
+        "B"
+       ],
+       [
+        "Fatima",
+        "Database",
+        "A"
+       ],
+       [
+        "Fatima",
+        "Programming",
+        null
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT s.Name,e.Course_ID FROM Students s\nLEFT JOIN Enrollments e ON s.Student_ID=e.Student_ID\n  AND e.Course_ID='C01' ORDER BY s.Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Course_ID"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "C01"
+       ],
+       [
+        "Sara",
+        null
+       ],
+       [
+        "Ahmed",
+        "C01"
+       ],
+       [
+        "Ayesha",
+        null
+       ],
+       [
+        "Usman",
+        null
+       ],
+       [
+        "Fatima",
+        "C01"
+       ],
+       [
+        "Hamza",
+        null
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "schema",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 26,
+  "title": "Subqueries: a query inside a query",
+  "meaning": "A subquery supplies values to an outer query.",
+  "why": "Find students scoring above the class average or in selected departments.",
+  "steps": [
+   "The inner SELECT computes AVG(Marks).",
+   "The outer WHERE compares each mark to that value.",
+   "IN accepts a set of values from a subquery."
+  ],
+  "tip": "A scalar subquery should return one value.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name, Marks FROM Students\nWHERE Marks > (SELECT AVG(Marks) FROM Students)\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        85
+       ],
+       [
+        "Sara",
+        92
+       ],
+       [
+        "Ayesha",
+        78
+       ],
+       [
+        "Fatima",
+        88
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name FROM Students\nWHERE Dept_ID IN (SELECT Dept_ID FROM Departments\n                  WHERE Dept_Name LIKE '%Technology%')\nORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Sara"
+       ],
+       [
+        "Ayesha"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "subquery",
+  "practice": [
+   "Find students above average.",
+   "SELECT Name,Marks FROM Students WHERE Marks>(SELECT AVG(Marks) FROM Students) ORDER BY Student_ID;"
+  ],
+  "dialect": null
+ },
+ {
+  "id": 27,
+  "title": "Correlated subqueries and EXISTS",
+  "meaning": "A correlated subquery refers to the current row of the outer query. EXISTS tests whether any matching row exists.",
+  "why": "Find students who have enrolled in a course or have not enrolled.",
+  "steps": [
+   "The outer query visits a student.",
+   "The inner query checks enrollment rows for that Student_ID.",
+   "EXISTS is true if at least one row matches.",
+   "NOT EXISTS keeps students with no match."
+  ],
+  "tip": "SELECT 1 is conventional inside EXISTS; its selected value is irrelevant.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT s.Name FROM Students s\nWHERE EXISTS (SELECT 1 FROM Enrollments e\n              WHERE e.Student_ID=s.Student_ID)\nORDER BY s.Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ali"
+       ],
+       [
+        "Sara"
+       ],
+       [
+        "Ahmed"
+       ],
+       [
+        "Ayesha"
+       ],
+       [
+        "Fatima"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT s.Name FROM Students s\nWHERE NOT EXISTS (SELECT 1 FROM Enrollments e\n                  WHERE e.Student_ID=s.Student_ID)\nORDER BY s.Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Usman"
+       ],
+       [
+        "Hamza"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 28,
+  "title": "Set operations",
+  "meaning": "Set operators combine compatible query results vertically.",
+  "why": "Combine or compare two lists of student names.",
+  "steps": [
+   "UNION removes duplicates.",
+   "UNION ALL retains duplicates.",
+   "INTERSECT returns common rows.",
+   "EXCEPT returns distinct rows from the first result that are absent in the second."
+  ],
+  "tip": "Each SELECT must return the same number of columns in compatible positions.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name FROM Students WHERE City='Gujranwala'\nUNION\nSELECT Name FROM Students WHERE Marks>80\nORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ahmed"
+       ],
+       [
+        "Ali"
+       ],
+       [
+        "Fatima"
+       ],
+       [
+        "Sara"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT Name FROM Students WHERE City='Gujranwala'\nUNION ALL\nSELECT Name FROM Students WHERE Marks>80\nORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ahmed"
+       ],
+       [
+        "Ali"
+       ],
+       [
+        "Ali"
+       ],
+       [
+        "Fatima"
+       ],
+       [
+        "Fatima"
+       ],
+       [
+        "Sara"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT Name FROM Students WHERE City='Gujranwala'\nINTERSECT\nSELECT Name FROM Students WHERE Marks>80\nORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ali"
+       ],
+       [
+        "Fatima"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 4",
+    "sql": "SELECT Name FROM Students WHERE City='Gujranwala'\nEXCEPT\nSELECT Name FROM Students WHERE Marks>80\nORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ahmed"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "sets",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 29,
+  "title": "DML: INSERT, UPDATE and DELETE",
+  "meaning": "Data Manipulation Language adds, changes and removes records.",
+  "why": "Add Zain, change his marks and then remove his practice record.",
+  "steps": [
+   "INSERT INTO identifies the destination table.",
+   "VALUES provides new data.",
+   "UPDATE ... SET changes specified columns.",
+   "DELETE FROM ... WHERE removes selected rows."
+  ],
+  "tip": "Always check the WHERE condition before UPDATE or DELETE. Lesson runs use an isolated copy.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "INSERT INTO Students VALUES (108,'Zain',20,'Lahore',2,70); SELECT * FROM Students WHERE Student_ID=108;",
+    "preview": [
+     {
+      "columns": [
+       "Student_ID",
+       "Name",
+       "Age",
+       "City",
+       "Dept_ID",
+       "Marks"
+      ],
+      "rows": [
+       [
+        108,
+        "Zain",
+        20,
+        "Lahore",
+        2,
+        70
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "UPDATE Students SET Marks=90 WHERE Student_ID=101; SELECT Name,Marks FROM Students WHERE Student_ID=101;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        90
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "INSERT INTO Students VALUES (108,'Zain',20,'Lahore',2,70); DELETE FROM Students WHERE Student_ID=108; SELECT COUNT(*) AS Remaining FROM Students WHERE Student_ID=108;",
+    "preview": [
+     {
+      "columns": [
+       "Remaining"
+      ],
+      "rows": [
+       [
+        0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "mutation",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 30,
+  "title": "DDL: CREATE and constraints",
+  "meaning": "Data Definition Language defines table structure. Constraints protect allowed values.",
+  "why": "Create a club table with a unique name, default capacity and a department reference.",
+  "steps": [
+   "PRIMARY KEY uniquely identifies rows.",
+   "NOT NULL requires a value. UNIQUE prevents duplicate non-NULL values.",
+   "DEFAULT supplies a value if omitted. CHECK validates a condition.",
+   "FOREIGN KEY refers to an existing parent key."
+  ],
+  "tip": "Create parent tables before dependent tables.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "CREATE TABLE Clubs (Club_ID INTEGER PRIMARY KEY, Club_Name TEXT NOT NULL UNIQUE, Capacity INTEGER DEFAULT 20 CHECK(Capacity>0), Dept_ID INTEGER REFERENCES Departments(Dept_ID)); INSERT INTO Clubs(Club_ID,Club_Name,Dept_ID) VALUES(1,'Coding Club',1); SELECT * FROM Clubs;",
+    "preview": [
+     {
+      "columns": [
+       "Club_ID",
+       "Club_Name",
+       "Capacity",
+       "Dept_ID"
+      ],
+      "rows": [
+       [
+        1,
+        "Coding Club",
+        20,
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "CREATE TABLE Clubs (Club_ID INTEGER PRIMARY KEY, Club_Name TEXT NOT NULL UNIQUE, Capacity INTEGER DEFAULT 20 CHECK(Capacity>0), Dept_ID INTEGER REFERENCES Departments(Dept_ID)); PRAGMA table_info(Clubs);",
+    "preview": [
+     {
+      "columns": [
+       "cid",
+       "name",
+       "type",
+       "notnull",
+       "dflt_value",
+       "pk"
+      ],
+      "rows": [
+       [
+        0,
+        "Club_ID",
+        "INTEGER",
+        0,
+        null,
+        1
+       ],
+       [
+        1,
+        "Club_Name",
+        "TEXT",
+        1,
+        null,
+        0
+       ],
+       [
+        2,
+        "Capacity",
+        "INTEGER",
+        0,
+        "20",
+        0
+       ],
+       [
+        3,
+        "Dept_ID",
+        "INTEGER",
+        0,
+        null,
+        0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "schema",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 31,
+  "title": "DDL: ALTER, RENAME, TRUNCATE, DROP",
+  "meaning": "ALTER changes table structure; DROP removes the entire table. TRUNCATE removes all rows on engines that support it.",
+  "why": "Add a meeting day and rename a disposable table.",
+  "steps": [
+   "ALTER TABLE ... ADD COLUMN adds a field.",
+   "ALTER TABLE ... RENAME TO changes the table name.",
+   "SQLite uses DELETE FROM table for clearing rows.",
+   "DROP TABLE removes the structure and its data."
+  ],
+  "tip": "SQLite does not implement TRUNCATE. DELETE is not identical to TRUNCATE on every engine.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "CREATE TABLE Clubs (Club_ID INTEGER PRIMARY KEY, Club_Name TEXT NOT NULL UNIQUE, Capacity INTEGER DEFAULT 20 CHECK(Capacity>0), Dept_ID INTEGER REFERENCES Departments(Dept_ID)); ALTER TABLE Clubs ADD COLUMN Meeting_Day TEXT; ALTER TABLE Clubs RENAME TO College_Clubs; PRAGMA table_info(College_Clubs);",
+    "preview": [
+     {
+      "columns": [
+       "cid",
+       "name",
+       "type",
+       "notnull",
+       "dflt_value",
+       "pk"
+      ],
+      "rows": [
+       [
+        0,
+        "Club_ID",
+        "INTEGER",
+        0,
+        null,
+        1
+       ],
+       [
+        1,
+        "Club_Name",
+        "TEXT",
+        1,
+        null,
+        0
+       ],
+       [
+        2,
+        "Capacity",
+        "INTEGER",
+        0,
+        "20",
+        0
+       ],
+       [
+        3,
+        "Dept_ID",
+        "INTEGER",
+        0,
+        null,
+        0
+       ],
+       [
+        4,
+        "Meeting_Day",
+        "TEXT",
+        0,
+        null,
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "CREATE TABLE Clubs (Club_ID INTEGER PRIMARY KEY, Club_Name TEXT NOT NULL UNIQUE, Capacity INTEGER DEFAULT 20 CHECK(Capacity>0), Dept_ID INTEGER REFERENCES Departments(Dept_ID)); INSERT INTO Clubs(Club_ID,Club_Name) VALUES(1,'Coding Club'); DELETE FROM Clubs; SELECT COUNT(*) AS Remaining FROM Clubs;",
+    "preview": [
+     {
+      "columns": [
+       "Remaining"
+      ],
+      "rows": [
+       [
+        0
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "CREATE TABLE Clubs (Club_ID INTEGER PRIMARY KEY, Club_Name TEXT NOT NULL UNIQUE, Capacity INTEGER DEFAULT 20 CHECK(Capacity>0), Dept_ID INTEGER REFERENCES Departments(Dept_ID)); DROP TABLE Clubs; SELECT COUNT(*) AS Exists_Count FROM sqlite_schema WHERE name='Clubs';",
+    "preview": [
+     {
+      "columns": [
+       "Exists_Count"
+      ],
+      "rows": [
+       [
+        0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": {
+   "name": "PostgreSQL example — not runnable in SQLite",
+   "sql": "TRUNCATE TABLE College_Clubs;",
+   "note": "Run only in a PostgreSQL practice database where that disposable table exists."
+  }
+ },
+ {
+  "id": 32,
+  "title": "DCL: GRANT and REVOKE",
+  "meaning": "Data Control Language controls database permissions on server-based database engines.",
+  "why": "A teacher may let a lab reader view student records without allowing updates.",
+  "steps": [
+   "GRANT gives a specified privilege to a role.",
+   "REVOKE withdraws a privilege.",
+   "SQLite uses file/application access control, not these SQL statements."
+  ],
+  "tip": "Teaching example only. No actual server roles are created.",
+  "examples": [],
+  "visual": null,
+  "practice": null,
+  "dialect": {
+   "name": "PostgreSQL example — explanation only",
+   "sql": "CREATE ROLE lab_reader;\nGRANT USAGE ON SCHEMA public TO lab_reader;\nGRANT SELECT ON TABLE Students TO lab_reader;\nREVOKE SELECT ON TABLE Students FROM lab_reader;",
+   "note": "Assumes the role and table are in a PostgreSQL lab database and the executing user has authority. SQLite cannot execute these commands."
+  }
+ },
+ {
+  "id": 33,
+  "title": "TCL: transactions and savepoints",
+  "meaning": "Transaction Control Language controls groups of changes.",
+  "why": "Try a marks change, undo a second change and decide whether to keep the transaction.",
+  "steps": [
+   "BEGIN starts a transaction.",
+   "SAVEPOINT marks a point within it.",
+   "ROLLBACK TO undoes changes after that point.",
+   "COMMIT saves the transaction; ROLLBACK cancels it."
+  ],
+  "tip": "ACID means atomicity, consistency, isolation and durability. A lesson uses a temporary database even when COMMIT is demonstrated.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "BEGIN; UPDATE Students SET Marks=90 WHERE Student_ID=101; SAVEPOINT before_second; UPDATE Students SET Marks=95 WHERE Student_ID=101; ROLLBACK TO before_second; SELECT Name,Marks FROM Students WHERE Student_ID=101; ROLLBACK; SELECT Name,Marks FROM Students WHERE Student_ID=101;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        90
+       ]
+      ]
+     },
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        85
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "BEGIN; UPDATE Students SET Marks=90 WHERE Student_ID=101; COMMIT; SELECT Name,Marks FROM Students WHERE Student_ID=101;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        90
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "transaction",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 34,
+  "title": "Views, indexes and CASE",
+  "meaning": "A view is a saved query, an index can speed up searches, and CASE returns a value based on conditions.",
+  "why": "Show department names conveniently and classify students by marks.",
+  "steps": [
+   "CREATE VIEW stores a query definition.",
+   "CREATE INDEX builds a lookup structure; it may increase write/storage cost.",
+   "CASE checks WHEN conditions in order.",
+   "ELSE supplies a fallback."
+  ],
+  "tip": "Indexes do not guarantee a particular result order.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "CREATE VIEW IF NOT EXISTS Student_Departments AS\nSELECT s.Student_ID,s.Name,d.Dept_Name FROM Students s LEFT JOIN Departments d ON s.Dept_ID=d.Dept_ID;\nSELECT Name, Dept_Name FROM Student_Departments\nWHERE Student_ID IN (101,107) ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Dept_Name"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Hamza",
+        null
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "CREATE INDEX idx_students_city ON Students(City); EXPLAIN QUERY PLAN SELECT Name FROM Students WHERE City='Lahore';",
+    "preview": [
+     {
+      "columns": [
+       "id",
+       "parent",
+       "notused",
+       "detail"
+      ],
+      "rows": [
+       [
+        3,
+        0,
+        0,
+        "SEARCH Students USING INDEX idx_students_city (City=?)"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 3",
+    "sql": "SELECT Name, Marks, CASE\n  WHEN Marks >= 80 THEN 'Excellent'\n  WHEN Marks >= 50 THEN 'Pass'\n  WHEN Marks < 50 THEN 'Needs Improvement'\n  ELSE 'Not recorded' END AS Result\nFROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks",
+       "Result"
+      ],
+      "rows": [
+       [
+        "Ali",
+        85,
+        "Excellent"
+       ],
+       [
+        "Sara",
+        92,
+        "Excellent"
+       ],
+       [
+        "Ahmed",
+        65,
+        "Pass"
+       ],
+       [
+        "Ayesha",
+        78,
+        "Pass"
+       ],
+       [
+        "Usman",
+        45,
+        "Needs Improvement"
+       ],
+       [
+        "Fatima",
+        88,
+        "Excellent"
+       ],
+       [
+        "Hamza",
+        55,
+        "Pass"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 35,
+  "title": "Practical college project",
+  "meaning": "Combine joins, aggregates and grouping into meaningful reports.",
+  "why": "Count students per department and enrollments per course, including zero-match groups.",
+  "steps": [
+   "Start from the table whose rows must all be shown.",
+   "LEFT JOIN keeps departments or courses with no matches.",
+   "COUNT(right-side key) counts actual matches.",
+   "AVG returns NULL for groups with no non-NULL marks."
+  ],
+  "tip": "COUNT(*) after a LEFT JOIN can count the unmatched placeholder row.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT d.Dept_Name, COUNT(s.Student_ID) AS Students,\n       ROUND(AVG(s.Marks),2) AS Average_Marks\nFROM Departments d LEFT JOIN Students s\nON d.Dept_ID=s.Dept_ID\nGROUP BY d.Dept_ID,d.Dept_Name ORDER BY d.Dept_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Dept_Name",
+       "Students",
+       "Average_Marks"
+      ],
+      "rows": [
+       [
+        "Computer Science",
+        3,
+        79.33
+       ],
+       [
+        "Information Technology",
+        2,
+        85.0
+       ],
+       [
+        "Mathematics",
+        1,
+        45.0
+       ],
+       [
+        "Physics",
+        0,
+        null
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT c.Course_Name, COUNT(e.Student_ID) AS Enrolled\nFROM Courses c LEFT JOIN Enrollments e\nON c.Course_ID=e.Course_ID\nGROUP BY c.Course_ID,c.Course_Name\nORDER BY Enrolled DESC,c.Course_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Course_Name",
+       "Enrolled"
+      ],
+      "rows": [
+       [
+        "Database",
+        3
+       ],
+       [
+        "Programming",
+        2
+       ],
+       [
+        "Networking",
+        2
+       ],
+       [
+        "Calculus",
+        0
+       ],
+       [
+        "Electronics",
+        0
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "group",
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 36,
+  "title": "Practice worksheet",
+  "meaning": "Try the questions yourself before revealing the answers.",
+  "why": "Use the original college data and compare your reasoning with the solved examples.",
+  "steps": [
+   "Read the requirement.",
+   "Choose the table(s) and columns.",
+   "Decide whether to filter, group or join.",
+   "Use the following three lessons to reveal solutions."
+  ],
+  "tip": "These are practice questions, not automatically graded exams.",
+  "examples": [],
+  "visual": null,
+  "practice": null,
+  "dialect": null,
+  "questions": [
+   "Show all student names and cities.",
+   "Show Lahore students with marks above 80.",
+   "List distinct cities alphabetically.",
+   "Find names starting with A.",
+   "Show marks from 50 to 80.",
+   "Find students with no department.",
+   "Show hypothetical bonus marks.",
+   "Find total and average marks.",
+   "Count students in each city.",
+   "Find cities with at least three students.",
+   "Find names with missing enrollment grades.",
+   "Show all students and their departments.",
+   "Find departments with no students.",
+   "Show names and course names for each enrollment.",
+   "Count all possible student/course pairs.",
+   "Find students above average.",
+   "Find students with no enrollment.",
+   "Use UNION for Lahore or marks above 80.",
+   "Use INTERSECT for Gujranwala and marks above 80.",
+   "Use EXCEPT for Gujranwala excluding marks above 80.",
+   "Show Pass or Fail for each student."
+  ]
+ },
+ {
+  "id": 37,
+  "title": "Practice solutions 1–7",
+  "meaning": "Work through the solved queries after attempting each question.",
+  "why": "Compare your SQL with one possible solution and run it against the original data.",
+  "steps": [
+   "Attempt the task first.",
+   "Reveal the solution.",
+   "Run the example and compare the actual rows."
+  ],
+  "tip": "Different SQL can produce equivalent results.",
+  "examples": [
+   {
+    "title": "Show all student names and cities.",
+    "sql": "SELECT Name,City FROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "City"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Gujranwala"
+       ],
+       [
+        "Sara",
+        "Lahore"
+       ],
+       [
+        "Ahmed",
+        "Gujranwala"
+       ],
+       [
+        "Ayesha",
+        "Sialkot"
+       ],
+       [
+        "Usman",
+        "Lahore"
+       ],
+       [
+        "Fatima",
+        "Gujranwala"
+       ],
+       [
+        "Hamza",
+        "Sialkot"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Show Lahore students with marks above 80.",
+    "sql": "SELECT Name,Marks FROM Students WHERE City='Lahore' AND Marks>80;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Sara",
+        92
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "List distinct cities alphabetically.",
+    "sql": "SELECT DISTINCT City FROM Students ORDER BY City;",
+    "preview": [
+     {
+      "columns": [
+       "City"
+      ],
+      "rows": [
+       [
+        "Gujranwala"
+       ],
+       [
+        "Lahore"
+       ],
+       [
+        "Sialkot"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find names starting with A.",
+    "sql": "SELECT Name FROM Students WHERE Name LIKE 'A%' ORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ahmed"
+       ],
+       [
+        "Ali"
+       ],
+       [
+        "Ayesha"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Show marks from 50 to 80.",
+    "sql": "SELECT Name,Marks FROM Students WHERE Marks BETWEEN 50 AND 80 ORDER BY Marks;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Hamza",
+        55
+       ],
+       [
+        "Ahmed",
+        65
+       ],
+       [
+        "Ayesha",
+        78
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find students with no department.",
+    "sql": "SELECT Name FROM Students WHERE Dept_ID IS NULL;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Hamza"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Show hypothetical bonus marks.",
+    "sql": "SELECT Name,Marks+5 AS Bonus FROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Bonus"
+      ],
+      "rows": [
+       [
+        "Ali",
+        90
+       ],
+       [
+        "Sara",
+        97
+       ],
+       [
+        "Ahmed",
+        70
+       ],
+       [
+        "Ayesha",
+        83
+       ],
+       [
+        "Usman",
+        50
+       ],
+       [
+        "Fatima",
+        93
+       ],
+       [
+        "Hamza",
+        60
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 38,
+  "title": "Practice solutions 8–14",
+  "meaning": "Work through the solved queries after attempting each question.",
+  "why": "Compare your SQL with one possible solution and run it against the original data.",
+  "steps": [
+   "Attempt the task first.",
+   "Reveal the solution.",
+   "Run the example and compare the actual rows."
+  ],
+  "tip": "Different SQL can produce equivalent results.",
+  "examples": [
+   {
+    "title": "Find total and average marks.",
+    "sql": "SELECT COUNT(*) AS Total,ROUND(AVG(Marks),2) AS Average FROM Students;",
+    "preview": [
+     {
+      "columns": [
+       "Total",
+       "Average"
+      ],
+      "rows": [
+       [
+        7,
+        72.57
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Count students in each city.",
+    "sql": "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City ORDER BY City;",
+    "preview": [
+     {
+      "columns": [
+       "City",
+       "Total"
+      ],
+      "rows": [
+       [
+        "Gujranwala",
+        3
+       ],
+       [
+        "Lahore",
+        2
+       ],
+       [
+        "Sialkot",
+        2
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find cities with at least three students.",
+    "sql": "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City HAVING COUNT(*)>=3;",
+    "preview": [
+     {
+      "columns": [
+       "City",
+       "Total"
+      ],
+      "rows": [
+       [
+        "Gujranwala",
+        3
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find names with missing enrollment grades.",
+    "sql": "SELECT s.Name FROM Students s JOIN Enrollments e ON s.Student_ID=e.Student_ID WHERE e.Grade IS NULL;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Fatima"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Show all students and their departments.",
+    "sql": "SELECT s.Name,d.Dept_Name FROM Students s LEFT JOIN Departments d ON s.Dept_ID=d.Dept_ID ORDER BY s.Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Dept_Name"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Computer Science"
+       ],
+       [
+        "Sara",
+        "Information Technology"
+       ],
+       [
+        "Ahmed",
+        "Computer Science"
+       ],
+       [
+        "Ayesha",
+        "Information Technology"
+       ],
+       [
+        "Usman",
+        "Mathematics"
+       ],
+       [
+        "Fatima",
+        "Computer Science"
+       ],
+       [
+        "Hamza",
+        null
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find departments with no students.",
+    "sql": "SELECT d.Dept_Name FROM Departments d LEFT JOIN Students s ON d.Dept_ID=s.Dept_ID WHERE s.Student_ID IS NULL;",
+    "preview": [
+     {
+      "columns": [
+       "Dept_Name"
+      ],
+      "rows": [
+       [
+        "Physics"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Show names and course names for each enrollment.",
+    "sql": "SELECT s.Name,c.Course_Name FROM Students s JOIN Enrollments e ON s.Student_ID=e.Student_ID JOIN Courses c ON e.Course_ID=c.Course_ID ORDER BY s.Student_ID,c.Course_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Course_Name"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Database"
+       ],
+       [
+        "Ali",
+        "Programming"
+       ],
+       [
+        "Sara",
+        "Networking"
+       ],
+       [
+        "Ahmed",
+        "Database"
+       ],
+       [
+        "Ayesha",
+        "Networking"
+       ],
+       [
+        "Fatima",
+        "Database"
+       ],
+       [
+        "Fatima",
+        "Programming"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 39,
+  "title": "Practice solutions 15–21",
+  "meaning": "Work through the solved queries after attempting each question.",
+  "why": "Compare your SQL with one possible solution and run it against the original data.",
+  "steps": [
+   "Attempt the task first.",
+   "Reveal the solution.",
+   "Run the example and compare the actual rows."
+  ],
+  "tip": "Different SQL can produce equivalent results.",
+  "examples": [
+   {
+    "title": "Count all possible student/course pairs.",
+    "sql": "SELECT COUNT(*) AS Pairs FROM Students CROSS JOIN Courses;",
+    "preview": [
+     {
+      "columns": [
+       "Pairs"
+      ],
+      "rows": [
+       [
+        35
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find students above average.",
+    "sql": "SELECT Name,Marks FROM Students WHERE Marks>(SELECT AVG(Marks) FROM Students) ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Marks"
+      ],
+      "rows": [
+       [
+        "Ali",
+        85
+       ],
+       [
+        "Sara",
+        92
+       ],
+       [
+        "Ayesha",
+        78
+       ],
+       [
+        "Fatima",
+        88
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Find students with no enrollment.",
+    "sql": "SELECT s.Name FROM Students s WHERE NOT EXISTS (SELECT 1 FROM Enrollments e WHERE e.Student_ID=s.Student_ID) ORDER BY s.Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Usman"
+       ],
+       [
+        "Hamza"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Use UNION for Lahore or marks above 80.",
+    "sql": "SELECT Name FROM Students WHERE City='Lahore' UNION SELECT Name FROM Students WHERE Marks>80 ORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ali"
+       ],
+       [
+        "Fatima"
+       ],
+       [
+        "Sara"
+       ],
+       [
+        "Usman"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Use INTERSECT for Gujranwala and marks above 80.",
+    "sql": "SELECT Name FROM Students WHERE City='Gujranwala' INTERSECT SELECT Name FROM Students WHERE Marks>80 ORDER BY Name;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ali"
+       ],
+       [
+        "Fatima"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Use EXCEPT for Gujranwala excluding marks above 80.",
+    "sql": "SELECT Name FROM Students WHERE City='Gujranwala' EXCEPT SELECT Name FROM Students WHERE Marks>80;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Ahmed"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Show Pass or Fail for each student.",
+    "sql": "SELECT Name,CASE WHEN Marks>=50 THEN 'Pass' WHEN Marks<50 THEN 'Fail' ELSE 'Unknown' END AS Result FROM Students ORDER BY Student_ID;",
+    "preview": [
+     {
+      "columns": [
+       "Name",
+       "Result"
+      ],
+      "rows": [
+       [
+        "Ali",
+        "Pass"
+       ],
+       [
+        "Sara",
+        "Pass"
+       ],
+       [
+        "Ahmed",
+        "Pass"
+       ],
+       [
+        "Ayesha",
+        "Pass"
+       ],
+       [
+        "Usman",
+        "Fail"
+       ],
+       [
+        "Fatima",
+        "Pass"
+       ],
+       [
+        "Hamza",
+        "Pass"
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 40,
+  "title": "DML, DDL and TCL practice",
+  "meaning": "Combine table creation, constraints, inserts, updates and transactions.",
+  "why": "Create an Events table, add a workshop, modify seats and undo a change.",
+  "steps": [
+   "Create a table with constraints.",
+   "BEGIN, insert the workshop and update seats.",
+   "SAVEPOINT before extra changes.",
+   "ROLLBACK TO, inspect results, then COMMIT."
+  ],
+  "tip": "The temporary lesson database is discarded after the run.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "CREATE TABLE Events (Event_ID INTEGER PRIMARY KEY, Event_Name TEXT NOT NULL, Seats INTEGER DEFAULT 30 CHECK(Seats>0), Dept_ID INTEGER REFERENCES Departments(Dept_ID)); BEGIN; INSERT INTO Events(Event_ID,Event_Name,Dept_ID) VALUES(1,'SQL Workshop',1); UPDATE Events SET Seats=40 WHERE Event_ID=1; SAVEPOINT before_extra; UPDATE Events SET Seats=50 WHERE Event_ID=1; ROLLBACK TO before_extra; SELECT * FROM Events; COMMIT;",
+    "preview": [
+     {
+      "columns": [
+       "Event_ID",
+       "Event_Name",
+       "Seats",
+       "Dept_ID"
+      ],
+      "rows": [
+       [
+        1,
+        "SQL Workshop",
+        40,
+        1
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 41,
+  "title": "Quick revision and common mistakes",
+  "meaning": "Choose the SQL clause that matches the problem.",
+  "why": "Use these reminders when a query fails or returns unexpected rows.",
+  "steps": [
+   "Use IS NULL, not = NULL.",
+   "Use HAVING for aggregate conditions.",
+   "Check JOIN conditions.",
+   "Preview intended rows before UPDATE or DELETE.",
+   "Use ORDER BY when exact ordering matters."
+  ],
+  "tip": "Learn the meaning of each command instead of memorizing the query.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT Name FROM Students WHERE Dept_ID IS NULL;",
+    "preview": [
+     {
+      "columns": [
+       "Name"
+      ],
+      "rows": [
+       [
+        "Hamza"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City HAVING COUNT(*)>=2;",
+    "preview": [
+     {
+      "columns": [
+       "City",
+       "Total"
+      ],
+      "rows": [
+       [
+        "Gujranwala",
+        3
+       ],
+       [
+        "Lahore",
+        2
+       ],
+       [
+        "Sialkot",
+        2
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": null,
+  "practice": null,
+  "dialect": null
+ },
+ {
+  "id": 42,
+  "title": "Setup script and dialect notes",
+  "meaning": "The bundled database is ready to use; the companion SQL script contains the original schema and examples.",
+  "why": "Create a fresh workspace if you want to build the database yourself.",
+  "steps": [
+   "Create Departments first.",
+   "Create Students and Courses next.",
+   "Create Enrollments last.",
+   "Insert parent records before child records.",
+   "Enable foreign keys for each connection."
+  ],
+  "tip": "RIGHT/FULL JOIN requires SQLite 3.39+. PostgreSQL DCL and TRUNCATE are not SQLite commands.",
+  "examples": [
+   {
+    "title": "Example 1",
+    "sql": "SELECT sqlite_version() AS Engine_Version;",
+    "preview": [
+     {
+      "columns": [
+       "Engine_Version"
+      ],
+      "rows": [
+       [
+        "3.46.1"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Example 2",
+    "sql": "PRAGMA foreign_keys;",
+    "preview": [
+     {
+      "columns": [
+       "foreign_keys"
+      ],
+      "rows": [
+       [
+        1
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "visual": "schema",
+  "practice": null,
+  "dialect": null
+ }
+]
