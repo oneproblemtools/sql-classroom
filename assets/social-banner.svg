@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#091b32"/><stop offset="1" stop-color="#173f57"/></linearGradient><linearGradient id="teal" x2="0" y2="1"><stop stop-color="#87f1df"/><stop offset="1" stop-color="#24a9b1"/></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#ffffff" stroke-opacity=".045"/></pattern></defs>
+<rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#grid)"/><circle cx="1150" cy="0" r="360" fill="#20baa6" opacity=".065"/>
+<g font-family="Arial, sans-serif" fill="#f4f9ff">
+<text x="56" y="68" font-size="29" font-weight="700" letter-spacing="3" fill="#7de9d9">ATELIQ</text><text x="56" y="97" font-size="16" fill="#b3ccdc">FREE EDUCATIONAL RESOURCE</text>
+<rect x="919" y="43" width="225" height="43" rx="21" fill="#a1f3df"/><text x="1031" y="70" font-size="17" font-weight="700" fill="#103446" text-anchor="middle">FREE FOR EVERYONE</text>
+<text x="56" y="197" font-size="68" font-weight="700" letter-spacing="-1">SQL Classroom</text>
+<text x="59" y="248" font-size="30" font-weight="700" fill="#84e7db">Learn. Practice. Master SQL.</text>
+<text x="59" y="292" font-size="21" fill="#ccdfed">Real SQL. Interactive lessons. Offline learning.</text>
+<g transform="translate(56 335)"><rect width="222" height="112" rx="14" fill="#213e56" stroke="#3e6479"/><text x="22" y="53" font-size="42" font-weight="700" fill="#87e9dc">42</text><text x="22" y="85" font-size="19">SQL lessons</text></g>
+<g transform="translate(292 335)"><rect width="222" height="112" rx="14" fill="#213e56" stroke="#3e6479"/><text x="22" y="53" font-size="42" font-weight="700" fill="#87e9dc">134</text><text x="22" y="85" font-size="19">Runnable examples</text></g>
+<g transform="translate(528 335)"><rect width="222" height="112" rx="14" fill="#213e56" stroke="#3e6479"/><text x="22" y="53" font-size="42" font-weight="700" fill="#87e9dc">61</text><text x="22" y="85" font-size="19">Checked exercises</text></g>
+<g transform="translate(815 120)"><rect x="0" y="0" width="329" height="327" rx="22" fill="#0d263c" stroke="#427b89" stroke-width="2"/>
+<g transform="translate(92 35)"><path d="M0 33V111C0 130 145 130 145 111V33" fill="#225979" stroke="#7ad9db" stroke-width="2"/><ellipse cx="72.5" cy="33" rx="72.5" ry="24" fill="url(#teal)" stroke="#9ff4e6" stroke-width="2"/><path d="M0 70C0 90 145 90 145 70M0 97C0 117 145 117 145 97" fill="none" stroke="#86dedb" stroke-width="2"/><text x="72" y="42" text-anchor="middle" fill="#103446" font-size="24" font-weight="700">SQL</text></g>
+<path d="M23 187H306" stroke="#33576c"/><g font-family="Consolas, monospace" font-size="20"><text x="24" y="218" fill="#85e9d9">SELECT <tspan fill="#f4f9ff">*</tspan></text><text x="24" y="250" fill="#85e9d9">FROM <tspan fill="#f4f9ff">EMP</tspan></text><text x="24" y="282" fill="#85e9d9">WHERE <tspan fill="#f4f9ff">SAL &gt; 3000;</tspan></text></g></g>
+<text x="57" y="495" font-size="20" fill="#c3dcea">College &amp; textbook databases  ·  Teacher mode  ·  No registration</text>
+<path d="M56 525H1144" stroke="#477083"/><text x="56" y="566" font-size="22" font-weight="700">Developed by Ateliq</text><text x="56" y="596" font-size="17" fill="#b8d3e2">Educational resources by Muhammad Asif</text>
+<text x="1144" y="579" text-anchor="end" font-size="19" fill="#8ee6dc">oneproblemtools.github.io/sql-classroom/</text>
+</g></svg>
