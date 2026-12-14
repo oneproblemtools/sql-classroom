@@ -1,0 +1,39 @@
+name: Cross-platform PWA acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            browser: chromium
+            device: desktop
+          - os: macos-latest
+            browser: webkit
+            device: desktop
+          - os: macos-latest
+            browser: webkit
+            device: iPhone 13
+          - os: ubuntu-latest
+            browser: chromium
+            device: Pixel 7
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.58.2
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Test app
+        env:
+          BROWSER: ${{ matrix.browser }}
+          DEVICE: ${{ matrix.device }}
+        run: node qa/cross-platform.cjs
