@@ -1,0 +1,18 @@
+'use strict';
+(()=>{
+ const get=id=>document.getElementById(id),out=get('bookFeedback'),status=get('bookStatus'),choice=get('bookChoice');
+ let data=null,busyBook=false;
+ const current=()=>data?.examples.find(e=>String(e.id)===choice.value);
+ function write(node,msg,cls){node.replaceChildren(el('p',msg,cls))}
+ function display(){const e=current();if(!e)return;get('bookRef').textContent=e.section;get('bookTitle').textContent=e.title;get('bookQuestion').textContent=e.question;get('bookAnswer').value='';get('bookSolutionText').hidden=true;out.replaceChildren();get('bookCheck').hidden=e.kind!=='select';get('bookAnswer').disabled=e.kind!=='select';if(e.kind==='demo')write(out,'This is a data-changing demonstration. Run the sample on a fresh copy; your workspace will not change.','muted')}
+ function report(r){out.replaceChildren();if(r.error){write(out,r.error.message,'lesson-error');return}for(const x of r.results){if(x.columns){out.append(el('h4',x.sql),table(x.columns,x.rows))}else out.append(el('p','Statement completed. Rows changed: '+x.changes))}}
+ async function guard(node,fn){if(busyBook)return;busyBook=true;try{await fn()}catch(e){write(node,e.message,'lesson-error')}finally{busyBook=false}}
+ get('bookAdd').onclick=()=>guard(status,async()=>{if(!confirm('Add EMP, DEPT and SALGRADE? Existing tables will not be replaced. If any of these names already exists, nothing will be added.'))return;const s=await api('book-add');refresh(s);write(status,'Textbook tables added: EMP (14), DEPT (4), SALGRADE (5). Existing tables preserved.','lesson-success');});
+ get('bookDownload').onclick=()=>{if(!data)return;download(new Blob(['-- Chapter 8 practice tables. Run on a fresh workspace or where these names do not exist.\nBEGIN;\n'+data.setup+'\nCOMMIT;\n'],{type:'text/plain'}),'Chapter8_EMP_DEPT_SALGRADE.sql')};
+ get('bookSolution').onclick=()=>{const e=current();if(!e)return;get('bookSolutionText').textContent=e.solution;get('bookSolutionText').hidden=false};
+ get('bookLoad').onclick=()=>{const e=current();if(!e)return;setQuery(e.solution);notify('Textbook SQL loaded. Add the textbook tables first if they are not in your workspace. This editor changes your personal database.')};
+ get('bookRun').onclick=()=>guard(out,async()=>{const e=current();if(e)report(await api('book-run',{id:e.id}))});
+ get('bookCheck').onclick=()=>guard(out,async()=>{const e=current();if(!e)return;const r=await api('book-check',{id:e.id,sql:get('bookAnswer').value});out.replaceChildren(el('p',r.correct?'Correct on both practice datasets.':r.error?.message||'Not quite. Compare the result with the expected output.',r.correct?'lesson-success':'lesson-error'));if(r.actual)out.append(el('h4','Your result'),table(r.actual.columns,r.actual.rows));if(r.expected)out.append(el('h4','Expected result'),table(r.expected.columns,r.expected.rows));});
+ choice.onchange=display;
+ fetch('./book.json').then(r=>{if(!r.ok)throw Error('Textbook practice catalog not available.');return r.json()}).then(a=>{data=a;for(const e of a.examples){const o=el('option',String(e.id).padStart(2,'0')+' — '+e.title);o.value=e.id;choice.append(o)}const notes=get('bookNotes');notes.append(el('p',a.source),el('p','DEPT (DEPTNO, DNAME, LOC) — 4 rows'),el('p','EMP (EMPNO, ENAME, JOB, MGR, HIREDATE, SAL, COMM, DEPTNO) — 14 rows'),el('p','SALGRADE (GRADE, LOSAL, HISAL) — 5 rows'));for(const n of a.notes)notes.append(el('p',n));display()}).catch(e=>write(status,e.message,'lesson-error'));
+})();

@@ -6,6 +6,18 @@ import {openStore} from './storage.mjs';
 const ready=(async()=>{const sqlite=await initSQLite();const response=await fetch('./assets/college.sqlite');if(!response.ok)throw Error('Sample database unavailable. Reopen the app while online.');const engine=new Engine(sqlite,new Uint8Array(await response.arrayBuffer()),await openStore());await engine.init();return engine;})();
 const catalog=()=>fetch('./lessons.json').then(r=>{if(!r.ok)throw Error('Lesson catalog unavailable');return r.json()});
 async function request(engine,path,data){
+ if(['book-add','book-run','book-check'].includes(path)){
+  const r=await fetch('./book.json');if(!r.ok)throw Error('Textbook catalog unavailable');const book=await r.json();
+  if(path==='book-add'){
+   engine.committed();const result=engine.execute('BEGIN;\n'+book.setup+'\nCOMMIT;');
+   if(result.error){if(engine.transaction())engine.execute('ROLLBACK;');throw Error('No textbook tables added: '+result.error.message)}
+   await engine.save();return engine.state();
+  }
+  const item=book.examples.find(e=>e.id===data.id);if(!item)throw Error('Unknown textbook exercise.');
+  if(path==='book-check'){if(item.kind!=='select')throw Error('Use Run sample solution for this demonstration.');return checkPractice(engine,item,data.sql,book.setup,book.variant)}
+  const demo=new Engine(engine.s,engine.base,{read:async()=>null,write:async()=>{}});
+  try{await demo.init();demo.db.exec(book.setup);return demo.execute(item.solution)}finally{demo.db?.close()}
+ }
  if(path.startsWith('assessment-'))return requestAssessment(engine,path,data,async()=>{const r=await fetch('./practice.json');if(!r.ok)throw Error('Practice catalog unavailable');return r.json()});
  if(path==='practice-check'){const response=await fetch('./practice.json');if(!response.ok)throw Error('Practice catalog unavailable');const exercise=(await response.json()).find(x=>x.id===data.id);if(!exercise)throw Error('Unknown exercise.');return checkPractice(engine,exercise,data.sql);}
  if(path!=='lesson-run')return engine.request(path,data);

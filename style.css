@@ -24,3 +24,5 @@
 
 /* Release-candidate accessibility and compact mobile layout */
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}button,input,textarea,select{max-width:100%} .header-actions{min-width:0}.status{overflow-wrap:anywhere}.modebar button{min-height:36px}.lesson-toolbar button{min-height:34px} @media(max-width:480px){.modebar button{flex:1 1 44%;min-height:42px}.workspace-actions button{white-space:normal;overflow-wrap:anywhere;min-height:42px}.header-actions{max-width:50%}.assess-field input,.assess-field textarea,.assess-field select{font-size:16px}.lesson-nav input{font-size:16px}.edit-wrap textarea,.edit-wrap pre{font-size:16px}}
+
+#bookPanel{padding:12px 16px;margin:12px 0}#bookPanel summary{cursor:pointer;line-height:1.6}#bookPanel select,#bookPanel textarea{width:100%;box-sizing:border-box;min-width:0;font-size:16px}#bookPanel .exercise-body{padding:12px 0}#bookPanel [hidden]{display:none!important}#bookPanel .table-wrap{overflow:auto;max-width:100%}
