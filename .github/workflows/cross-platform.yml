@@ -10,16 +10,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             browser: chromium
             device: desktop
-          - os: macos-latest
+          - os: macos-15
             browser: webkit
             device: desktop
-          - os: macos-latest
+          - os: macos-15
             browser: webkit
             device: iPhone 13
-          - os: ubuntu-latest
+          - os: ubuntu-24.04
             browser: chromium
             device: Pixel 7
     runs-on: ${{ matrix.os }}
