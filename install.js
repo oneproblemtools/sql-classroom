@@ -39,7 +39,7 @@
  for(const m of modes){if(m.addEventListener)m.addEventListener('change',check);else if(m.addListener)m.addListener(check)}
  window.addEventListener('pageshow',check);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;render()});
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();if(!active())pending=e;render()});
  window.addEventListener('appinstalled',()=>{installedHere=true;pending=null;checking=false;render()});
  choice.onchange=render;
  button.onclick=()=>{if(active())return;render();if(typeof panel.showModal==='function')panel.showModal();else panel.setAttribute('open','');choice.focus()};

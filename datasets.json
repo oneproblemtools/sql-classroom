@@ -1,0 +1,775 @@
+{
+  "library": {
+    "title": "Library Management",
+    "description": "Books, members and borrowing records.",
+    "tables": [
+      {
+        "name": "Members",
+        "rows": 5
+      },
+      {
+        "name": "Books",
+        "rows": 6
+      },
+      {
+        "name": "Loans",
+        "rows": 6
+      }
+    ],
+    "setup": "CREATE TABLE Members (member_id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);\nINSERT INTO Members VALUES\n(1,'Member A','Lahore'),\n(2,'Member B','Gujranwala'),\n(3,'Member C','Sialkot'),\n(4,'Member D','Lahore'),\n(5,'Member E','Gujranwala');\nCREATE TABLE Books (book_id INTEGER PRIMARY KEY, title TEXT NOT NULL, category TEXT NOT NULL, copies INTEGER NOT NULL CHECK(copies>=0));\nINSERT INTO Books VALUES\n(1,'SQL Basics','Computing',4),\n(2,'Web Design','Computing',2),\n(3,'World Geography','General',3),\n(4,'Mathematics','Science',5),\n(5,'Art History','General',1),\n(6,'Python Practice','Computing',3);\nCREATE TABLE Loans (loan_id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL REFERENCES Members(member_id), book_id INTEGER NOT NULL REFERENCES Books(book_id), borrowed_on TEXT NOT NULL, returned_on TEXT);\nINSERT INTO Loans VALUES\n(1,1,1,'2026-01-02','2026-01-09'),\n(2,1,2,'2026-01-10',NULL),\n(3,2,1,'2026-01-12',NULL),\n(4,3,3,'2026-01-15','2026-01-18'),\n(5,4,4,'2026-01-20',NULL),\n(6,2,2,'2026-01-22','2026-01-25');",
+    "exercises": [
+      {
+        "id": "library-1",
+        "title": "Find unreturned loans",
+        "hint": "Use IS NULL.",
+        "sql": "SELECT loan_id, member_id, book_id FROM Loans WHERE returned_on IS NULL ORDER BY loan_id;",
+        "columns": [
+          "loan_id",
+          "member_id",
+          "book_id"
+        ],
+        "rows": [
+          [
+            2,
+            1,
+            2
+          ],
+          [
+            3,
+            2,
+            1
+          ],
+          [
+            5,
+            4,
+            4
+          ]
+        ]
+      },
+      {
+        "id": "library-2",
+        "title": "List members and borrowed titles",
+        "hint": "Join Loans to Members and Books.",
+        "sql": "SELECT m.name,b.title FROM Loans l JOIN Members m ON l.member_id=m.member_id JOIN Books b ON l.book_id=b.book_id ORDER BY l.loan_id;",
+        "columns": [
+          "name",
+          "title"
+        ],
+        "rows": [
+          [
+            "Member A",
+            "SQL Basics"
+          ],
+          [
+            "Member A",
+            "Web Design"
+          ],
+          [
+            "Member B",
+            "SQL Basics"
+          ],
+          [
+            "Member C",
+            "World Geography"
+          ],
+          [
+            "Member D",
+            "Mathematics"
+          ],
+          [
+            "Member B",
+            "Web Design"
+          ]
+        ]
+      },
+      {
+        "id": "library-3",
+        "title": "Count loans for every book, including zero",
+        "hint": "LEFT JOIN and COUNT a non-null loan ID.",
+        "sql": "SELECT b.title,COUNT(l.loan_id) AS loan_count FROM Books b LEFT JOIN Loans l ON b.book_id=l.book_id GROUP BY b.book_id,b.title ORDER BY b.book_id;",
+        "columns": [
+          "title",
+          "loan_count"
+        ],
+        "rows": [
+          [
+            "SQL Basics",
+            2
+          ],
+          [
+            "Web Design",
+            2
+          ],
+          [
+            "World Geography",
+            1
+          ],
+          [
+            "Mathematics",
+            1
+          ],
+          [
+            "Art History",
+            0
+          ],
+          [
+            "Python Practice",
+            0
+          ]
+        ]
+      }
+    ],
+    "variant": "UPDATE Loans SET returned_on='2026-01-30' WHERE loan_id=2; INSERT INTO Loans VALUES(7,5,6,'2026-01-29',NULL);"
+  },
+  "store": {
+    "title": "Online Store",
+    "description": "Customers, products, orders and order items.",
+    "tables": [
+      {
+        "name": "Customers",
+        "rows": 5
+      },
+      {
+        "name": "Products",
+        "rows": 6
+      },
+      {
+        "name": "Orders",
+        "rows": 5
+      },
+      {
+        "name": "OrderItems",
+        "rows": 7
+      }
+    ],
+    "setup": "CREATE TABLE Customers (customer_id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT NOT NULL);\nINSERT INTO Customers VALUES\n(1,'Customer A','Lahore'),\n(2,'Customer B','Sialkot'),\n(3,'Customer C','Gujranwala'),\n(4,'Customer D','Lahore'),\n(5,'Customer E','Sialkot');\nCREATE TABLE Products (product_id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>=0));\nINSERT INTO Products VALUES\n(1,'Keyboard',2500),\n(2,'Mouse',1200),\n(3,'USB Drive',1500),\n(4,'Monitor',22000),\n(5,'Notebook',250),\n(6,'Cable',600);\nCREATE TABLE Orders (order_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES Customers(customer_id), order_date TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('Paid','Pending','Cancelled')));\nINSERT INTO Orders VALUES\n(1,1,'2026-02-01','Paid'),\n(2,2,'2026-02-03','Paid'),\n(3,1,'2026-02-05','Pending'),\n(4,3,'2026-02-08','Paid'),\n(5,4,'2026-02-10','Cancelled');\nCREATE TABLE OrderItems (order_id INTEGER NOT NULL REFERENCES Orders(order_id), product_id INTEGER NOT NULL REFERENCES Products(product_id), quantity INTEGER NOT NULL CHECK(quantity>0), unit_price INTEGER NOT NULL CHECK(unit_price>=0), PRIMARY KEY(order_id,product_id));\nINSERT INTO OrderItems VALUES\n(1,1,1,2500),\n(1,2,2,1200),\n(2,3,2,1500),\n(3,4,1,22000),\n(4,5,4,250),\n(4,6,2,600),\n(5,2,1,1200);",
+    "exercises": [
+      {
+        "id": "store-1",
+        "title": "Find products priced above 1000",
+        "hint": "Filter using WHERE.",
+        "sql": "SELECT name,price FROM Products WHERE price>1000 ORDER BY price,product_id;",
+        "columns": [
+          "name",
+          "price"
+        ],
+        "rows": [
+          [
+            "Mouse",
+            1200
+          ],
+          [
+            "USB Drive",
+            1500
+          ],
+          [
+            "Keyboard",
+            2500
+          ],
+          [
+            "Monitor",
+            22000
+          ]
+        ]
+      },
+      {
+        "id": "store-2",
+        "title": "Calculate each order total",
+        "hint": "Multiply then SUM.",
+        "sql": "SELECT order_id,SUM(quantity*unit_price) AS total FROM OrderItems GROUP BY order_id ORDER BY order_id;",
+        "columns": [
+          "order_id",
+          "total"
+        ],
+        "rows": [
+          [
+            1,
+            4900
+          ],
+          [
+            2,
+            3000
+          ],
+          [
+            3,
+            22000
+          ],
+          [
+            4,
+            2200
+          ],
+          [
+            5,
+            1200
+          ]
+        ]
+      },
+      {
+        "id": "store-3",
+        "title": "Find customers with no orders",
+        "hint": "Use LEFT JOIN and IS NULL.",
+        "sql": "SELECT c.name FROM Customers c LEFT JOIN Orders o ON c.customer_id=o.customer_id WHERE o.order_id IS NULL ORDER BY c.customer_id;",
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Customer E"
+          ]
+        ]
+      }
+    ],
+    "variant": "UPDATE Products SET price=1900 WHERE product_id=2; UPDATE OrderItems SET quantity=3 WHERE order_id=1 AND product_id=1; INSERT INTO Orders VALUES(6,5,'2026-02-12','Paid'); INSERT INTO OrderItems VALUES(6,3,1,1500);"
+  },
+  "hospital": {
+    "title": "Hospital Management",
+    "description": "Fictional departments, clinicians and appointment scheduling; no actual patient information.",
+    "tables": [
+      {
+        "name": "Departments",
+        "rows": 4
+      },
+      {
+        "name": "Clinicians",
+        "rows": 4
+      },
+      {
+        "name": "Patients",
+        "rows": 5
+      },
+      {
+        "name": "Appointments",
+        "rows": 6
+      }
+    ],
+    "setup": "CREATE TABLE Departments (department_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO Departments VALUES\n(1,'General'),\n(2,'Dental'),\n(3,'Eye'),\n(4,'Physiotherapy');\nCREATE TABLE Clinicians (clinician_id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER NOT NULL REFERENCES Departments(department_id));\nINSERT INTO Clinicians VALUES\n(1,'Clinician A',1),\n(2,'Clinician B',2),\n(3,'Clinician C',1),\n(4,'Clinician D',3);\nCREATE TABLE Patients (patient_id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE);\nINSERT INTO Patients VALUES\n(1,'Demo P01'),\n(2,'Demo P02'),\n(3,'Demo P03'),\n(4,'Demo P04'),\n(5,'Demo P05');\nCREATE TABLE Appointments (appointment_id INTEGER PRIMARY KEY, patient_id INTEGER NOT NULL REFERENCES Patients(patient_id), clinician_id INTEGER NOT NULL REFERENCES Clinicians(clinician_id), appointment_date TEXT NOT NULL, status TEXT NOT NULL);\nINSERT INTO Appointments VALUES\n(1,1,1,'2026-03-01','Complete'),\n(2,2,2,'2026-03-02','Booked'),\n(3,3,3,'2026-03-02','Complete'),\n(4,1,4,'2026-03-03','Booked'),\n(5,4,1,'2026-03-04','Cancelled'),\n(6,2,1,'2026-03-05','Booked');",
+    "exercises": [
+      {
+        "id": "hospital-1",
+        "title": "List booked appointments",
+        "hint": "Filter by status.",
+        "sql": "SELECT appointment_id,appointment_date FROM Appointments WHERE status='Booked' ORDER BY appointment_date,appointment_id;",
+        "columns": [
+          "appointment_id",
+          "appointment_date"
+        ],
+        "rows": [
+          [
+            2,
+            "2026-03-02"
+          ],
+          [
+            4,
+            "2026-03-03"
+          ],
+          [
+            6,
+            "2026-03-05"
+          ]
+        ]
+      },
+      {
+        "id": "hospital-2",
+        "title": "Show appointment codes and clinician names",
+        "hint": "Join using the two foreign keys.",
+        "sql": "SELECT p.code,c.name,a.appointment_date FROM Appointments a JOIN Patients p ON a.patient_id=p.patient_id JOIN Clinicians c ON a.clinician_id=c.clinician_id ORDER BY a.appointment_id;",
+        "columns": [
+          "code",
+          "name",
+          "appointment_date"
+        ],
+        "rows": [
+          [
+            "Demo P01",
+            "Clinician A",
+            "2026-03-01"
+          ],
+          [
+            "Demo P02",
+            "Clinician B",
+            "2026-03-02"
+          ],
+          [
+            "Demo P03",
+            "Clinician C",
+            "2026-03-02"
+          ],
+          [
+            "Demo P01",
+            "Clinician D",
+            "2026-03-03"
+          ],
+          [
+            "Demo P04",
+            "Clinician A",
+            "2026-03-04"
+          ],
+          [
+            "Demo P02",
+            "Clinician A",
+            "2026-03-05"
+          ]
+        ]
+      },
+      {
+        "id": "hospital-3",
+        "title": "Count clinicians in all departments",
+        "hint": "Include empty departments with LEFT JOIN.",
+        "sql": "SELECT d.name,COUNT(c.clinician_id) AS staff_count FROM Departments d LEFT JOIN Clinicians c ON d.department_id=c.department_id GROUP BY d.department_id,d.name ORDER BY d.department_id;",
+        "columns": [
+          "name",
+          "staff_count"
+        ],
+        "rows": [
+          [
+            "General",
+            2
+          ],
+          [
+            "Dental",
+            1
+          ],
+          [
+            "Eye",
+            1
+          ],
+          [
+            "Physiotherapy",
+            0
+          ]
+        ]
+      }
+    ],
+    "variant": "UPDATE Appointments SET status='Complete' WHERE appointment_id=2; INSERT INTO Clinicians VALUES(5,'Clinician E',4); INSERT INTO Appointments VALUES(7,5,5,'2026-03-06','Booked');"
+  },
+  "bank": {
+    "title": "Banking Practice",
+    "description": "Fictional accounts and ledger entries; educational only.",
+    "tables": [
+      {
+        "name": "Customers",
+        "rows": 5
+      },
+      {
+        "name": "Accounts",
+        "rows": 5
+      },
+      {
+        "name": "LedgerEntries",
+        "rows": 6
+      }
+    ],
+    "setup": "CREATE TABLE Customers (customer_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO Customers VALUES\n(1,'Client A'),\n(2,'Client B'),\n(3,'Client C'),\n(4,'Client D'),\n(5,'Client E');\nCREATE TABLE Accounts (account_id INTEGER PRIMARY KEY, customer_id INTEGER NOT NULL REFERENCES Customers(customer_id), account_type TEXT NOT NULL, opening_balance INTEGER NOT NULL CHECK(opening_balance>=0));\nINSERT INTO Accounts VALUES\n(1,1,'Savings',5000),\n(2,2,'Current',8000),\n(3,1,'Current',2000),\n(4,3,'Savings',10000),\n(5,4,'Savings',1500);\nCREATE TABLE LedgerEntries (entry_id INTEGER PRIMARY KEY, account_id INTEGER NOT NULL REFERENCES Accounts(account_id), entry_date TEXT NOT NULL, amount INTEGER NOT NULL CHECK(amount<>0));\nINSERT INTO LedgerEntries VALUES\n(1,1,'2026-04-01',1500),\n(2,1,'2026-04-02',-500),\n(3,2,'2026-04-02',-2000),\n(4,3,'2026-04-03',1000),\n(5,4,'2026-04-05',2000),\n(6,4,'2026-04-06',-750);",
+    "exercises": [
+      {
+        "id": "bank-1",
+        "title": "List withdrawals (negative entries)",
+        "hint": "Negative amount represents withdrawal.",
+        "sql": "SELECT entry_id,account_id,amount FROM LedgerEntries WHERE amount<0 ORDER BY entry_id;",
+        "columns": [
+          "entry_id",
+          "account_id",
+          "amount"
+        ],
+        "rows": [
+          [
+            2,
+            1,
+            -500
+          ],
+          [
+            3,
+            2,
+            -2000
+          ],
+          [
+            6,
+            4,
+            -750
+          ]
+        ]
+      },
+      {
+        "id": "bank-2",
+        "title": "Calculate balance for each account",
+        "hint": "Include accounts with no entries; COALESCE handles NULL.",
+        "sql": "SELECT a.account_id,a.opening_balance+COALESCE(SUM(l.amount),0) AS balance FROM Accounts a LEFT JOIN LedgerEntries l ON a.account_id=l.account_id GROUP BY a.account_id,a.opening_balance ORDER BY a.account_id;",
+        "columns": [
+          "account_id",
+          "balance"
+        ],
+        "rows": [
+          [
+            1,
+            6000
+          ],
+          [
+            2,
+            6000
+          ],
+          [
+            3,
+            3000
+          ],
+          [
+            4,
+            11250
+          ],
+          [
+            5,
+            1500
+          ]
+        ]
+      },
+      {
+        "id": "bank-3",
+        "title": "Find customers without accounts",
+        "hint": "Use a correlated NOT EXISTS.",
+        "sql": "SELECT c.name FROM Customers c WHERE NOT EXISTS (SELECT 1 FROM Accounts a WHERE a.customer_id=c.customer_id) ORDER BY c.customer_id;",
+        "columns": [
+          "name"
+        ],
+        "rows": [
+          [
+            "Client E"
+          ]
+        ]
+      }
+    ],
+    "variant": "INSERT INTO Accounts VALUES(6,5,'Savings',2000); INSERT INTO LedgerEntries VALUES(7,5,'2026-04-07',-250),(8,6,'2026-04-08',1000);"
+  },
+  "inventory": {
+    "title": "Inventory & Sales",
+    "description": "Suppliers, items and stock movements.",
+    "tables": [
+      {
+        "name": "Suppliers",
+        "rows": 4
+      },
+      {
+        "name": "Items",
+        "rows": 6
+      },
+      {
+        "name": "StockMovements",
+        "rows": 9
+      }
+    ],
+    "setup": "CREATE TABLE Suppliers (supplier_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO Suppliers VALUES\n(1,'Supplier A'),\n(2,'Supplier B'),\n(3,'Supplier C'),\n(4,'Supplier D');\nCREATE TABLE Items (item_id INTEGER PRIMARY KEY, name TEXT NOT NULL, supplier_id INTEGER REFERENCES Suppliers(supplier_id), reorder_level INTEGER NOT NULL CHECK(reorder_level>=0));\nINSERT INTO Items VALUES\n(1,'Paper',1,10),\n(2,'Pen',1,20),\n(3,'Folder',2,8),\n(4,'Marker',3,5),\n(5,'Stapler',2,3),\n(6,'Tape',NULL,5);\nCREATE TABLE StockMovements (movement_id INTEGER PRIMARY KEY, item_id INTEGER NOT NULL REFERENCES Items(item_id), movement_date TEXT NOT NULL, quantity INTEGER NOT NULL CHECK(quantity<>0));\nINSERT INTO StockMovements VALUES\n(1,1,'2026-05-01',30),\n(2,2,'2026-05-01',50),\n(3,3,'2026-05-02',15),\n(4,4,'2026-05-02',8),\n(5,5,'2026-05-03',4),\n(6,1,'2026-05-04',-22),\n(7,2,'2026-05-04',-15),\n(8,3,'2026-05-05',-10),\n(9,5,'2026-05-05',-2);",
+    "exercises": [
+      {
+        "id": "inventory-1",
+        "title": "List stock-out movements",
+        "hint": "Filter negative quantities.",
+        "sql": "SELECT item_id,quantity FROM StockMovements WHERE quantity<0 ORDER BY movement_id;",
+        "columns": [
+          "item_id",
+          "quantity"
+        ],
+        "rows": [
+          [
+            1,
+            -22
+          ],
+          [
+            2,
+            -15
+          ],
+          [
+            3,
+            -10
+          ],
+          [
+            5,
+            -2
+          ]
+        ]
+      },
+      {
+        "id": "inventory-2",
+        "title": "Calculate current stock for every item",
+        "hint": "SUM signed movement quantities.",
+        "sql": "SELECT i.name,COALESCE(SUM(m.quantity),0) AS stock FROM Items i LEFT JOIN StockMovements m ON i.item_id=m.item_id GROUP BY i.item_id,i.name ORDER BY i.item_id;",
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Paper",
+            8
+          ],
+          [
+            "Pen",
+            35
+          ],
+          [
+            "Folder",
+            5
+          ],
+          [
+            "Marker",
+            8
+          ],
+          [
+            "Stapler",
+            2
+          ],
+          [
+            "Tape",
+            0
+          ]
+        ]
+      },
+      {
+        "id": "inventory-3",
+        "title": "Find items below reorder level",
+        "hint": "Use HAVING after grouping.",
+        "sql": "SELECT i.name,COALESCE(SUM(m.quantity),0) AS stock FROM Items i LEFT JOIN StockMovements m ON i.item_id=m.item_id GROUP BY i.item_id,i.name,i.reorder_level HAVING COALESCE(SUM(m.quantity),0)<i.reorder_level ORDER BY i.item_id;",
+        "columns": [
+          "name",
+          "stock"
+        ],
+        "rows": [
+          [
+            "Paper",
+            8
+          ],
+          [
+            "Folder",
+            5
+          ],
+          [
+            "Stapler",
+            2
+          ],
+          [
+            "Tape",
+            0
+          ]
+        ]
+      }
+    ],
+    "variant": "INSERT INTO StockMovements VALUES(10,6,'2026-05-06',20),(11,2,'2026-05-06',-25);"
+  },
+  "hotel": {
+    "title": "Hotel Management",
+    "description": "Rooms, guests and reservations.",
+    "tables": [
+      {
+        "name": "Rooms",
+        "rows": 5
+      },
+      {
+        "name": "Guests",
+        "rows": 5
+      },
+      {
+        "name": "Reservations",
+        "rows": 5
+      }
+    ],
+    "setup": "CREATE TABLE Rooms (room_id INTEGER PRIMARY KEY, room_type TEXT NOT NULL, nightly_rate INTEGER NOT NULL CHECK(nightly_rate>=0));\nINSERT INTO Rooms VALUES\n(101,'Single',3000),\n(102,'Single',3000),\n(201,'Double',5000),\n(202,'Double',5000),\n(301,'Suite',8500);\nCREATE TABLE Guests (guest_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO Guests VALUES\n(1,'Guest A'),\n(2,'Guest B'),\n(3,'Guest C'),\n(4,'Guest D'),\n(5,'Guest E');\nCREATE TABLE Reservations (reservation_id INTEGER PRIMARY KEY, room_id INTEGER NOT NULL REFERENCES Rooms(room_id), guest_id INTEGER NOT NULL REFERENCES Guests(guest_id), check_in TEXT NOT NULL, nights INTEGER NOT NULL CHECK(nights>0), rate INTEGER NOT NULL CHECK(rate>=0), status TEXT NOT NULL);\nINSERT INTO Reservations VALUES\n(1,101,1,'2026-06-01',2,3000,'Complete'),\n(2,201,2,'2026-06-02',3,5000,'Complete'),\n(3,102,3,'2026-06-05',1,3000,'Booked'),\n(4,201,1,'2026-06-10',2,5000,'Booked'),\n(5,301,4,'2026-06-12',2,8500,'Cancelled');",
+    "exercises": [
+      {
+        "id": "hotel-1",
+        "title": "List distinct room types and prices",
+        "hint": "Use DISTINCT for room types, not availability by date.",
+        "sql": "SELECT DISTINCT room_type,nightly_rate FROM Rooms ORDER BY nightly_rate;",
+        "columns": [
+          "room_type",
+          "nightly_rate"
+        ],
+        "rows": [
+          [
+            "Single",
+            3000
+          ],
+          [
+            "Double",
+            5000
+          ],
+          [
+            "Suite",
+            8500
+          ]
+        ]
+      },
+      {
+        "id": "hotel-2",
+        "title": "Calculate reservation charges",
+        "hint": "Exclude cancelled bookings.",
+        "sql": "SELECT reservation_id,nights*rate AS charge FROM Reservations WHERE status<>'Cancelled' ORDER BY reservation_id;",
+        "columns": [
+          "reservation_id",
+          "charge"
+        ],
+        "rows": [
+          [
+            1,
+            6000
+          ],
+          [
+            2,
+            15000
+          ],
+          [
+            3,
+            3000
+          ],
+          [
+            4,
+            10000
+          ]
+        ]
+      },
+      {
+        "id": "hotel-3",
+        "title": "Find rooms without reservations",
+        "hint": "Use LEFT JOIN and IS NULL.",
+        "sql": "SELECT r.room_id,r.room_type FROM Rooms r LEFT JOIN Reservations b ON r.room_id=b.room_id WHERE b.reservation_id IS NULL ORDER BY r.room_id;",
+        "columns": [
+          "room_id",
+          "room_type"
+        ],
+        "rows": [
+          [
+            202,
+            "Double"
+          ]
+        ]
+      }
+    ],
+    "variant": "INSERT INTO Rooms VALUES(401,'Family',7000); INSERT INTO Reservations VALUES(6,202,5,'2026-06-15',3,5000,'Booked');"
+  },
+  "payroll": {
+    "title": "Employee & Payroll",
+    "description": "Departments, employees and monthly payroll.",
+    "tables": [
+      {
+        "name": "Departments",
+        "rows": 4
+      },
+      {
+        "name": "Employees",
+        "rows": 6
+      },
+      {
+        "name": "Payroll",
+        "rows": 7
+      }
+    ],
+    "setup": "CREATE TABLE Departments (department_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO Departments VALUES\n(1,'IT'),\n(2,'Sales'),\n(3,'Accounts'),\n(4,'Training');\nCREATE TABLE Employees (employee_id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER REFERENCES Departments(department_id), manager_id INTEGER REFERENCES Employees(employee_id));\nINSERT INTO Employees VALUES\n(1,'Employee A',1,NULL),\n(2,'Employee B',2,NULL),\n(3,'Employee C',1,1),\n(4,'Employee D',2,2),\n(5,'Employee E',3,NULL),\n(6,'Employee F',NULL,1);\nCREATE TABLE Payroll (employee_id INTEGER NOT NULL REFERENCES Employees(employee_id), pay_month TEXT NOT NULL, basic_pay INTEGER NOT NULL CHECK(basic_pay>=0), bonus INTEGER NOT NULL CHECK(bonus>=0), PRIMARY KEY(employee_id,pay_month));\nINSERT INTO Payroll VALUES\n(1,'2026-07',90000,10000),\n(2,'2026-07',80000,8000),\n(3,'2026-07',55000,5000),\n(4,'2026-07',50000,4000),\n(5,'2026-07',65000,3000),\n(1,'2026-08',90000,5000),\n(3,'2026-08',55000,4000);",
+    "exercises": [
+      {
+        "id": "payroll-1",
+        "title": "Calculate total monthly pay",
+        "hint": "Add basic pay and bonus.",
+        "sql": "SELECT employee_id,pay_month,basic_pay+bonus AS total_pay FROM Payroll ORDER BY pay_month,employee_id;",
+        "columns": [
+          "employee_id",
+          "pay_month",
+          "total_pay"
+        ],
+        "rows": [
+          [
+            1,
+            "2026-07",
+            100000
+          ],
+          [
+            2,
+            "2026-07",
+            88000
+          ],
+          [
+            3,
+            "2026-07",
+            60000
+          ],
+          [
+            4,
+            "2026-07",
+            54000
+          ],
+          [
+            5,
+            "2026-07",
+            68000
+          ],
+          [
+            1,
+            "2026-08",
+            95000
+          ],
+          [
+            3,
+            "2026-08",
+            59000
+          ]
+        ]
+      },
+      {
+        "id": "payroll-2",
+        "title": "List employees with their managers",
+        "hint": "Self LEFT JOIN retains employees with no manager.",
+        "sql": "SELECT e.name AS employee,m.name AS manager FROM Employees e LEFT JOIN Employees m ON e.manager_id=m.employee_id ORDER BY e.employee_id;",
+        "columns": [
+          "employee",
+          "manager"
+        ],
+        "rows": [
+          [
+            "Employee A",
+            null
+          ],
+          [
+            "Employee B",
+            null
+          ],
+          [
+            "Employee C",
+            "Employee A"
+          ],
+          [
+            "Employee D",
+            "Employee B"
+          ],
+          [
+            "Employee E",
+            null
+          ],
+          [
+            "Employee F",
+            "Employee A"
+          ]
+        ]
+      },
+      {
+        "id": "payroll-3",
+        "title": "Summarize July payroll by department",
+        "hint": "Filter month, join and group.",
+        "sql": "SELECT d.name,SUM(p.basic_pay+p.bonus) AS total FROM Payroll p JOIN Employees e ON p.employee_id=e.employee_id JOIN Departments d ON e.department_id=d.department_id WHERE p.pay_month='2026-07' GROUP BY d.department_id,d.name ORDER BY d.department_id;",
+        "columns": [
+          "name",
+          "total"
+        ],
+        "rows": [
+          [
+            "IT",
+            160000
+          ],
+          [
+            "Sales",
+            142000
+          ],
+          [
+            "Accounts",
+            68000
+          ]
+        ]
+      }
+    ],
+    "variant": "UPDATE Employees SET manager_id=2 WHERE employee_id=6; INSERT INTO Payroll VALUES(6,'2026-07',45000,2000); UPDATE Payroll SET bonus=12000 WHERE employee_id=1 AND pay_month='2026-07';"
+  }
+}

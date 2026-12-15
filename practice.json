@@ -9,7 +9,9 @@
       "Choose Name and City from Students."
     ],
     "solution": "SELECT Name,City FROM Students ORDER BY Student_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 2,
@@ -21,7 +23,9 @@
       "Both conditions must hold; use AND."
     ],
     "solution": "SELECT Name,Marks FROM Students WHERE City='Lahore' AND Marks>80;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 3,
@@ -33,7 +37,9 @@
       "Use DISTINCT and ORDER BY City."
     ],
     "solution": "SELECT DISTINCT City FROM Students ORDER BY City;",
-    "ordered": true
+    "ordered": true,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 4,
@@ -45,7 +51,9 @@
       "Use LIKE 'A%' and sort by Name."
     ],
     "solution": "SELECT Name FROM Students WHERE Name LIKE 'A%' ORDER BY Name;",
-    "ordered": true
+    "ordered": true,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 5,
@@ -57,7 +65,9 @@
       "BETWEEN includes both endpoints."
     ],
     "solution": "SELECT Name,Marks FROM Students WHERE Marks BETWEEN 50 AND 80 ORDER BY Marks;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 6,
@@ -69,7 +79,9 @@
       "Use IS NULL, not = NULL."
     ],
     "solution": "SELECT Name FROM Students WHERE Dept_ID IS NULL;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 7,
@@ -81,7 +93,9 @@
       "Add 5 to Marks in SELECT, without updating the table."
     ],
     "solution": "SELECT Name,Marks+5 AS Bonus FROM Students ORDER BY Student_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 8,
@@ -93,7 +107,9 @@
       "COUNT(*) counts rows; ROUND(AVG(Marks),2) gives two decimals."
     ],
     "solution": "SELECT COUNT(*) AS Total,ROUND(AVG(Marks),2) AS Average FROM Students;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 9,
@@ -105,7 +121,9 @@
       "Group by City and count rows."
     ],
     "solution": "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City ORDER BY City;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 10,
@@ -117,7 +135,9 @@
       "Filter groups with HAVING COUNT(*) >= 3."
     ],
     "solution": "SELECT City,COUNT(*) AS Total FROM Students GROUP BY City HAVING COUNT(*)>=3;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 11,
@@ -129,7 +149,9 @@
       "Join Students to Enrollments; filter Grade IS NULL."
     ],
     "solution": "SELECT s.Name FROM Students s JOIN Enrollments e ON s.Student_ID=e.Student_ID WHERE e.Grade IS NULL;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 12,
@@ -141,7 +163,9 @@
       "Keep every Students row even without a department."
     ],
     "solution": "SELECT s.Name,d.Dept_Name FROM Students s LEFT JOIN Departments d ON s.Dept_ID=d.Dept_ID ORDER BY s.Student_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 13,
@@ -153,7 +177,9 @@
       "Keep Departments and test for a missing student ID."
     ],
     "solution": "SELECT d.Dept_Name FROM Departments d LEFT JOIN Students s ON d.Dept_ID=s.Dept_ID WHERE s.Student_ID IS NULL;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 14,
@@ -165,7 +191,9 @@
       "Connect Students → Enrollments → Courses."
     ],
     "solution": "SELECT s.Name,c.Course_Name FROM Students s JOIN Enrollments e ON s.Student_ID=e.Student_ID JOIN Courses c ON e.Course_ID=c.Course_ID ORDER BY s.Student_ID,c.Course_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 15,
@@ -177,7 +205,9 @@
       "Count every student/course pair."
     ],
     "solution": "SELECT COUNT(*) AS Pairs FROM Students CROSS JOIN Courses;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 16,
@@ -189,7 +219,9 @@
       "Calculate AVG(Marks) in a nested SELECT."
     ],
     "solution": "SELECT Name,Marks FROM Students WHERE Marks>(SELECT AVG(Marks) FROM Students) ORDER BY Student_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 17,
@@ -201,7 +233,9 @@
       "Check for absence of an enrollment for each student."
     ],
     "solution": "SELECT s.Name FROM Students s WHERE NOT EXISTS (SELECT 1 FROM Enrollments e WHERE e.Student_ID=s.Student_ID) ORDER BY s.Student_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 18,
@@ -213,7 +247,9 @@
       "Combine two SELECT results; UNION removes duplicates."
     ],
     "solution": "SELECT Name FROM Students WHERE City='Lahore' UNION SELECT Name FROM Students WHERE Marks>80 ORDER BY Name;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 19,
@@ -225,7 +261,9 @@
       "Keep names present in both result sets."
     ],
     "solution": "SELECT Name FROM Students WHERE City='Gujranwala' INTERSECT SELECT Name FROM Students WHERE Marks>80 ORDER BY Name;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 20,
@@ -237,7 +275,9 @@
       "Keep the first list minus the second."
     ],
     "solution": "SELECT Name FROM Students WHERE City='Gujranwala' EXCEPT SELECT Name FROM Students WHERE Marks>80;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 21,
@@ -249,7 +289,9 @@
       "Use CASE WHEN Marks >= 50 THEN Pass; otherwise Fail, or Unknown for NULL."
     ],
     "solution": "SELECT Name,CASE WHEN Marks>=50 THEN 'Pass' WHEN Marks<50 THEN 'Fail' ELSE 'Unknown' END AS Result FROM Students ORDER BY Student_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 22,
@@ -261,7 +303,9 @@
       "Match Dept_ID in both tables."
     ],
     "solution": "SELECT s.Name,d.Dept_Name FROM Students s INNER JOIN Departments d ON s.Dept_ID=d.Dept_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 23,
@@ -273,7 +317,9 @@
       "Use RIGHT JOIN (or reverse the tables and use LEFT JOIN)."
     ],
     "solution": "SELECT s.Name,d.Dept_Name FROM Students s RIGHT JOIN Departments d ON s.Dept_ID=d.Dept_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 24,
@@ -285,7 +331,9 @@
       "Preserve both sides with FULL OUTER JOIN."
     ],
     "solution": "SELECT s.Name,d.Dept_Name FROM Students s FULL OUTER JOIN Departments d ON s.Dept_ID=d.Dept_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 25,
@@ -297,7 +345,9 @@
       "No matching condition is needed."
     ],
     "solution": "SELECT s.Name,c.Course_Name FROM Students s CROSS JOIN Courses c;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 26,
@@ -309,7 +359,9 @@
       "Use two aliases for Students; match City and use a.Student_ID < b.Student_ID."
     ],
     "solution": "SELECT a.Name,b.Name,a.City FROM Students a JOIN Students b ON a.City=b.City AND a.Student_ID<b.Student_ID;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 27,
@@ -321,7 +373,9 @@
       "NATURAL JOIN matches every column with the same name (here Dept_ID)."
     ],
     "solution": "SELECT Name,Dept_Name FROM Students NATURAL JOIN Departments;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 28,
@@ -333,7 +387,9 @@
       "Join Students to itself using a.Marks > b.Marks; filter a.Student_ID=101."
     ],
     "solution": "SELECT a.Name,b.Name FROM Students a JOIN Students b ON a.Marks>b.Marks WHERE a.Student_ID=101;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 29,
@@ -345,7 +401,9 @@
       "Use ORDER BY Marks DESC, Student_ID ASC."
     ],
     "solution": "SELECT Name,Marks FROM Students ORDER BY Marks DESC,Student_ID;",
-    "ordered": true
+    "ordered": true,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 30,
@@ -357,7 +415,9 @@
       "Use UPPER(Name) as a second column."
     ],
     "solution": "SELECT Name,UPPER(Name) FROM Students;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 31,
@@ -369,7 +429,9 @@
       "Use the half-open date range 2026-01-01 to before 2026-02-01."
     ],
     "solution": "SELECT Student_ID,Course_ID,Enroll_Date FROM Enrollments WHERE Enroll_Date >= '2026-01-01' AND Enroll_Date < '2026-02-01';",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Beginner"
   },
   {
     "id": 32,
@@ -381,7 +443,9 @@
       "Find Dept_ID from Departments using an IN subquery."
     ],
     "solution": "SELECT Name FROM Students WHERE Dept_ID IN (SELECT Dept_ID FROM Departments WHERE Dept_Name='Information Technology');",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
   },
   {
     "id": 33,
@@ -393,6 +457,750 @@
       "Use UNION ALL rather than UNION."
     ],
     "solution": "SELECT Name FROM Students WHERE City='Gujranwala' UNION ALL SELECT Name FROM Students WHERE Marks>80;",
-    "ordered": false
+    "ordered": false,
+    "dataset": "college",
+    "level": "Intermediate"
+  },
+  {
+    "id": 34,
+    "topic": "Column selection",
+    "lesson": 4,
+    "question": "Show Student_ID, Name and Age for every student, in ascending ID order.",
+    "hints": [
+      "Review Column selection.",
+      "Choose three columns and ORDER BY Student_ID."
+    ],
+    "solution": "SELECT Student_ID,Name,Age FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "college"
+  },
+  {
+    "id": 35,
+    "topic": "Comparison",
+    "lesson": 6,
+    "question": "Show Name and Marks of students with fewer than 60 marks, sorted by ID.",
+    "hints": [
+      "Review Comparison.",
+      "Use WHERE Marks<60."
+    ],
+    "solution": "SELECT Name,Marks FROM Students WHERE Marks<60 ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "college"
+  },
+  {
+    "id": 36,
+    "topic": "Sorting",
+    "lesson": 9,
+    "question": "Show Name and Age, oldest first. Break ties by Student_ID ascending.",
+    "hints": [
+      "Review Sorting.",
+      "Use two sort keys."
+    ],
+    "solution": "SELECT Name,Age FROM Students ORDER BY Age DESC,Student_ID;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "college"
+  },
+  {
+    "id": 37,
+    "topic": "LIMIT and OFFSET",
+    "lesson": 10,
+    "question": "Return the second and third highest-scoring students: Name and Marks, marks descending then ID ascending.",
+    "hints": [
+      "Review LIMIT and OFFSET.",
+      "Skip one row and keep two."
+    ],
+    "solution": "SELECT Name,Marks FROM Students ORDER BY Marks DESC,Student_ID LIMIT 2 OFFSET 1;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "college"
+  },
+  {
+    "id": 38,
+    "topic": "COALESCE",
+    "lesson": 12,
+    "question": "Show Student_ID and department ID, replacing missing department IDs with 0; sort by ID.",
+    "hints": [
+      "Review COALESCE.",
+      "COALESCE returns the first non-NULL argument."
+    ],
+    "solution": "SELECT Student_ID,COALESCE(Dept_ID,0) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "college"
+  },
+  {
+    "id": 39,
+    "topic": "String length",
+    "lesson": 14,
+    "question": "Display Name and number of characters in Name, in Student_ID order.",
+    "hints": [
+      "Review String length.",
+      "Use LENGTH."
+    ],
+    "solution": "SELECT Name,LENGTH(Name) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "college"
+  },
+  {
+    "id": 40,
+    "topic": "Aggregate extremes",
+    "lesson": 13,
+    "question": "Return minimum marks, maximum marks and total marks in that column order.",
+    "hints": [
+      "Review Aggregate extremes.",
+      "Use three aggregate functions."
+    ],
+    "solution": "SELECT MIN(Marks),MAX(Marks),SUM(Marks) FROM Students;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "college"
+  },
+  {
+    "id": 41,
+    "topic": "Group averages",
+    "lesson": 16,
+    "question": "Show City and average Marks rounded to two decimal places, sorted by City.",
+    "hints": [
+      "Review Group averages.",
+      "Group by City."
+    ],
+    "solution": "SELECT City,ROUND(AVG(Marks),2) FROM Students GROUP BY City ORDER BY City;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "college"
+  },
+  {
+    "id": 42,
+    "topic": "HAVING average",
+    "lesson": 17,
+    "question": "Show City and average marks rounded to two decimals for cities with an unrounded average above 70, sorted by City.",
+    "hints": [
+      "Review HAVING average.",
+      "Filter groups with HAVING."
+    ],
+    "solution": "SELECT City,ROUND(AVG(Marks),2) FROM Students GROUP BY City HAVING AVG(Marks)>70 ORDER BY City;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "college"
+  },
+  {
+    "id": 43,
+    "topic": "Course enrollments",
+    "lesson": 20,
+    "question": "Show Course_ID and enrollment count for every course, including zero, sorted by Course_ID.",
+    "hints": [
+      "Review Course enrollments.",
+      "Count a column from the optional side."
+    ],
+    "solution": "SELECT c.Course_ID,COUNT(e.Student_ID) FROM Courses c LEFT JOIN Enrollments e ON c.Course_ID=e.Course_ID GROUP BY c.Course_ID ORDER BY c.Course_ID;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "college"
+  },
+  {
+    "id": 44,
+    "topic": "Multi-table join",
+    "lesson": 25,
+    "question": "Show student name, course name and grade for each enrollment, ordered by Student_ID then Course_ID.",
+    "hints": [
+      "Review Multi-table join.",
+      "Join both parent tables using their keys."
+    ],
+    "solution": "SELECT s.Name,c.Course_Name,e.Grade FROM Enrollments e JOIN Students s ON e.Student_ID=s.Student_ID JOIN Courses c ON e.Course_ID=c.Course_ID ORDER BY e.Student_ID,e.Course_ID;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "college"
+  },
+  {
+    "id": 45,
+    "topic": "Distinct group count",
+    "lesson": 16,
+    "question": "Show City and number of distinct non-NULL department IDs, alphabetically by city.",
+    "hints": [
+      "Review Distinct group count.",
+      "COUNT(DISTINCT ...) ignores NULL."
+    ],
+    "solution": "SELECT City,COUNT(DISTINCT Dept_ID) FROM Students GROUP BY City ORDER BY City;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "college"
+  },
+  {
+    "id": 46,
+    "topic": "Scalar subquery",
+    "lesson": 26,
+    "question": "Show all names and marks equal to the highest marks, ordered by Student_ID.",
+    "hints": [
+      "Review Scalar subquery.",
+      "Compare to MAX in a subquery."
+    ],
+    "solution": "SELECT Name,Marks FROM Students WHERE Marks=(SELECT MAX(Marks) FROM Students) ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "college"
+  },
+  {
+    "id": 47,
+    "topic": "EXISTS",
+    "lesson": 27,
+    "question": "Show Name of students with at least one A grade, in Student_ID order.",
+    "hints": [
+      "Review EXISTS.",
+      "EXISTS avoids duplicate names from multiple matching rows."
+    ],
+    "solution": "SELECT s.Name FROM Students s WHERE EXISTS(SELECT 1 FROM Enrollments e WHERE e.Student_ID=s.Student_ID AND e.Grade='A') ORDER BY s.Student_ID;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "college"
+  },
+  {
+    "id": 48,
+    "topic": "CTE filter",
+    "lesson": 43,
+    "question": "Use a named query to show Name and Marks for students below 70; sort by Marks then ID.",
+    "hints": [
+      "Review CTE filter.",
+      "Define the filtered CTE, then select from it."
+    ],
+    "solution": "WITH Low AS (SELECT Student_ID,Name,Marks FROM Students WHERE Marks<70) SELECT Name,Marks FROM Low ORDER BY Marks,Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 49,
+    "topic": "Chained CTE",
+    "lesson": 43,
+    "question": "Show city and student count for cities containing at least two students, alphabetically.",
+    "hints": [
+      "Review Chained CTE.",
+      "Use two CTEs."
+    ],
+    "solution": "WITH Totals AS (SELECT City,COUNT(*) AS n FROM Students GROUP BY City), Selected AS (SELECT City,n FROM Totals WHERE n>=2) SELECT City,n FROM Selected ORDER BY City;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 50,
+    "topic": "Recursive CTE",
+    "lesson": 44,
+    "question": "Generate one integer column from 1 through the number of students, ascending.",
+    "hints": [
+      "Review Recursive CTE.",
+      "Use the student count as stopping condition."
+    ],
+    "solution": "WITH RECURSIVE nums(n) AS (SELECT 1 WHERE EXISTS(SELECT 1 FROM Students) UNION ALL SELECT n+1 FROM nums WHERE n<(SELECT COUNT(*) FROM Students)) SELECT n FROM nums ORDER BY n;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 51,
+    "topic": "Window average",
+    "lesson": 45,
+    "question": "Show Name, Marks and class average rounded to two decimals, in ID order.",
+    "hints": [
+      "Review Window average.",
+      "AVG OVER () retains the original rows."
+    ],
+    "solution": "SELECT Name,Marks,ROUND(AVG(Marks) OVER (),2) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 52,
+    "topic": "Partition total",
+    "lesson": 45,
+    "question": "Show Name, City and total marks of that city, sorted by student ID.",
+    "hints": [
+      "Review Partition total.",
+      "Partition by City."
+    ],
+    "solution": "SELECT Name,City,SUM(Marks) OVER (PARTITION BY City) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 53,
+    "topic": "ROW_NUMBER",
+    "lesson": 46,
+    "question": "Show Name, Marks and row position ranked highest marks first, breaking ties by student ID. Return in rank order.",
+    "hints": [
+      "Review ROW_NUMBER.",
+      "ROW_NUMBER assigns a unique position."
+    ],
+    "solution": "SELECT Name,Marks,ROW_NUMBER() OVER (ORDER BY Marks DESC,Student_ID) AS pos FROM Students ORDER BY pos;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 54,
+    "topic": "DENSE_RANK",
+    "lesson": 46,
+    "question": "Show Name, Marks and dense rank by descending marks; order by rank then ID.",
+    "hints": [
+      "Review DENSE_RANK.",
+      "Do not include ID inside the rank window."
+    ],
+    "solution": "SELECT Name,Marks,DENSE_RANK() OVER (ORDER BY Marks DESC) AS pos FROM Students ORDER BY pos,Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 55,
+    "topic": "LAG",
+    "lesson": 47,
+    "question": "Show Student_ID, Marks and previous student marks in ascending ID order.",
+    "hints": [
+      "Review LAG.",
+      "Use LAG; first previous value is NULL."
+    ],
+    "solution": "SELECT Student_ID,Marks,LAG(Marks) OVER (ORDER BY Student_ID) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 56,
+    "topic": "LEAD",
+    "lesson": 47,
+    "question": "Show Name and next student name, using ascending student ID order.",
+    "hints": [
+      "Review LEAD.",
+      "Use LEAD with the ID ordering."
+    ],
+    "solution": "SELECT Name,LEAD(Name) OVER (ORDER BY Student_ID) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 57,
+    "topic": "Running total",
+    "lesson": 48,
+    "question": "Show Student_ID and cumulative marks in ascending ID order.",
+    "hints": [
+      "Review Running total.",
+      "Specify a cumulative ROWS frame."
+    ],
+    "solution": "SELECT Student_ID,SUM(Marks) OVER (ORDER BY Student_ID ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 58,
+    "topic": "Moving average",
+    "lesson": 48,
+    "question": "Show Student_ID and average marks of current and previous row, rounded to two decimals and sorted by ID.",
+    "hints": [
+      "Review Moving average.",
+      "Use one preceding row and current row."
+    ],
+    "solution": "SELECT Student_ID,ROUND(AVG(Marks) OVER (ORDER BY Student_ID ROWS BETWEEN 1 PRECEDING AND CURRENT ROW),2) FROM Students ORDER BY Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 59,
+    "topic": "Top per city",
+    "lesson": 49,
+    "question": "Show City, Name and Marks for the highest-scoring student in each city; ties use smallest ID. Sort by City.",
+    "hints": [
+      "Review Top per city.",
+      "Rank in a CTE, filter in outer query."
+    ],
+    "solution": "WITH R AS (SELECT City,Name,Marks,ROW_NUMBER() OVER(PARTITION BY City ORDER BY Marks DESC,Student_ID) AS n FROM Students) SELECT City,Name,Marks FROM R WHERE n=1 ORDER BY City;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 60,
+    "topic": "Correlated city average",
+    "lesson": 50,
+    "question": "Show Name and Marks for students scoring above their own city average, in ID order.",
+    "hints": [
+      "Review Correlated city average.",
+      "Correlate inner City with outer City."
+    ],
+    "solution": "SELECT s.Name,s.Marks FROM Students s WHERE s.Marks>(SELECT AVG(t.Marks) FROM Students t WHERE t.City=s.City) ORDER BY s.Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 61,
+    "topic": "NULL-safe anti-join",
+    "lesson": 51,
+    "question": "Show department ID and name of departments with no students, ordered by department ID.",
+    "hints": [
+      "Review NULL-safe anti-join.",
+      "NOT EXISTS handles NULL in the child foreign key."
+    ],
+    "solution": "SELECT d.Dept_ID,d.Dept_Name FROM Departments d WHERE NOT EXISTS(SELECT 1 FROM Students s WHERE s.Dept_ID=d.Dept_ID) ORDER BY d.Dept_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 62,
+    "topic": "Conditional aggregation",
+    "lesson": 52,
+    "question": "Show City, total students and count with marks at least 80, sorted by City.",
+    "hints": [
+      "Review Conditional aggregation.",
+      "Use FILTER or CASE."
+    ],
+    "solution": "SELECT City,COUNT(*),COUNT(*) FILTER(WHERE Marks>=80) FROM Students GROUP BY City ORDER BY City;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 63,
+    "topic": "Conditional sums",
+    "lesson": 52,
+    "question": "Return total marks for Lahore followed by total marks for Gujranwala; use zero for nonmatching rows.",
+    "hints": [
+      "Review Conditional sums.",
+      "Use two SUM(CASE WHEN ...) expressions."
+    ],
+    "solution": "SELECT SUM(CASE WHEN City='Lahore' THEN Marks ELSE 0 END),SUM(CASE WHEN City='Gujranwala' THEN Marks ELSE 0 END) FROM Students;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 64,
+    "topic": "Relational projection",
+    "lesson": 60,
+    "question": "Return unique combinations of City and department ID including NULL department IDs, ordered by City then department ID.",
+    "hints": [
+      "Review Relational projection.",
+      "Use DISTINCT on the pair of columns."
+    ],
+    "solution": "SELECT DISTINCT City,Dept_ID FROM Students ORDER BY City,Dept_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 65,
+    "topic": "Normalized report",
+    "lesson": 59,
+    "question": "Show student name and department name, including students without departments, sorted by name then ID.",
+    "hints": [
+      "Review Normalized report.",
+      "Join the separate normalized tables."
+    ],
+    "solution": "SELECT s.Name,d.Dept_Name FROM Students s LEFT JOIN Departments d ON s.Dept_ID=d.Dept_ID ORDER BY s.Name,s.Student_ID;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "college"
+  },
+  {
+    "id": 66,
+    "topic": "Find unreturned loans",
+    "lesson": null,
+    "question": "Show loan_id, member_id, book_id for unreturned loans, ordered by loan_id.",
+    "hints": [
+      "Review Find unreturned loans.",
+      "Use IS NULL."
+    ],
+    "solution": "SELECT loan_id, member_id, book_id FROM Loans WHERE returned_on IS NULL ORDER BY loan_id;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "library"
+  },
+  {
+    "id": 67,
+    "topic": "List members and borrowed titles",
+    "lesson": null,
+    "question": "Show member name and book title for every loan, ordered by loan_id.",
+    "hints": [
+      "Review List members and borrowed titles.",
+      "Join Loans to Members and Books."
+    ],
+    "solution": "SELECT m.name,b.title FROM Loans l JOIN Members m ON l.member_id=m.member_id JOIN Books b ON l.book_id=b.book_id ORDER BY l.loan_id;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "library"
+  },
+  {
+    "id": 68,
+    "topic": "Count loans for every book, including zero",
+    "lesson": null,
+    "question": "Show book title and loan count for every book including zero, ordered by book_id.",
+    "hints": [
+      "Review Count loans for every book, including zero.",
+      "LEFT JOIN and COUNT a non-null loan ID."
+    ],
+    "solution": "SELECT b.title,COUNT(l.loan_id) AS loan_count FROM Books b LEFT JOIN Loans l ON b.book_id=l.book_id GROUP BY b.book_id,b.title ORDER BY b.book_id;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "library"
+  },
+  {
+    "id": 69,
+    "topic": "Find products priced above 1000",
+    "lesson": null,
+    "question": "Show product name and price above 1000, sorted by price then product_id.",
+    "hints": [
+      "Review Find products priced above 1000.",
+      "Filter using WHERE."
+    ],
+    "solution": "SELECT name,price FROM Products WHERE price>1000 ORDER BY price,product_id;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "store"
+  },
+  {
+    "id": 70,
+    "topic": "Calculate each order total",
+    "lesson": null,
+    "question": "Show order_id and total quantity times unit_price for each order, ordered by order_id.",
+    "hints": [
+      "Review Calculate each order total.",
+      "Multiply then SUM."
+    ],
+    "solution": "SELECT order_id,SUM(quantity*unit_price) AS total FROM OrderItems GROUP BY order_id ORDER BY order_id;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "store"
+  },
+  {
+    "id": 71,
+    "topic": "Find customers with no orders",
+    "lesson": null,
+    "question": "Show names of customers without orders, ordered by customer_id.",
+    "hints": [
+      "Review Find customers with no orders.",
+      "Use LEFT JOIN and IS NULL."
+    ],
+    "solution": "SELECT c.name FROM Customers c LEFT JOIN Orders o ON c.customer_id=o.customer_id WHERE o.order_id IS NULL ORDER BY c.customer_id;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "store"
+  },
+  {
+    "id": 72,
+    "topic": "List booked appointments",
+    "lesson": null,
+    "question": "Show appointment_id and appointment_date of booked appointments, sorted by date then ID.",
+    "hints": [
+      "Review List booked appointments.",
+      "Filter by status."
+    ],
+    "solution": "SELECT appointment_id,appointment_date FROM Appointments WHERE status='Booked' ORDER BY appointment_date,appointment_id;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "hospital"
+  },
+  {
+    "id": 73,
+    "topic": "Show appointment codes and clinician names",
+    "lesson": null,
+    "question": "Show patient code, clinician name and appointment date for each appointment, sorted by appointment_id.",
+    "hints": [
+      "Review Show appointment codes and clinician names.",
+      "Join using the two foreign keys."
+    ],
+    "solution": "SELECT p.code,c.name,a.appointment_date FROM Appointments a JOIN Patients p ON a.patient_id=p.patient_id JOIN Clinicians c ON a.clinician_id=c.clinician_id ORDER BY a.appointment_id;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "hospital"
+  },
+  {
+    "id": 74,
+    "topic": "Count clinicians in all departments",
+    "lesson": null,
+    "question": "Show department name and clinician count, including zero, ordered by department_id.",
+    "hints": [
+      "Review Count clinicians in all departments.",
+      "Include empty departments with LEFT JOIN."
+    ],
+    "solution": "SELECT d.name,COUNT(c.clinician_id) AS staff_count FROM Departments d LEFT JOIN Clinicians c ON d.department_id=c.department_id GROUP BY d.department_id,d.name ORDER BY d.department_id;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "hospital"
+  },
+  {
+    "id": 75,
+    "topic": "List withdrawals (negative entries)",
+    "lesson": null,
+    "question": "Show entry_id, account_id, amount for withdrawals (negative amounts), ordered by entry_id.",
+    "hints": [
+      "Review List withdrawals (negative entries).",
+      "Negative amount represents withdrawal."
+    ],
+    "solution": "SELECT entry_id,account_id,amount FROM LedgerEntries WHERE amount<0 ORDER BY entry_id;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "bank"
+  },
+  {
+    "id": 76,
+    "topic": "Calculate balance for each account",
+    "lesson": null,
+    "question": "Show account_id and opening balance plus net ledger entries for every account, ordered by account_id.",
+    "hints": [
+      "Review Calculate balance for each account.",
+      "Include accounts with no entries; COALESCE handles NULL."
+    ],
+    "solution": "SELECT a.account_id,a.opening_balance+COALESCE(SUM(l.amount),0) AS balance FROM Accounts a LEFT JOIN LedgerEntries l ON a.account_id=l.account_id GROUP BY a.account_id,a.opening_balance ORDER BY a.account_id;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "bank"
+  },
+  {
+    "id": 77,
+    "topic": "Find customers without accounts",
+    "lesson": null,
+    "question": "Show customer names with no accounts, ordered by customer_id.",
+    "hints": [
+      "Review Find customers without accounts.",
+      "Use a correlated NOT EXISTS."
+    ],
+    "solution": "SELECT c.name FROM Customers c WHERE NOT EXISTS (SELECT 1 FROM Accounts a WHERE a.customer_id=c.customer_id) ORDER BY c.customer_id;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "bank"
+  },
+  {
+    "id": 78,
+    "topic": "List stock-out movements",
+    "lesson": null,
+    "question": "Show item_id and quantity for negative stock movements, ordered by movement_id.",
+    "hints": [
+      "Review List stock-out movements.",
+      "Filter negative quantities."
+    ],
+    "solution": "SELECT item_id,quantity FROM StockMovements WHERE quantity<0 ORDER BY movement_id;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "inventory"
+  },
+  {
+    "id": 79,
+    "topic": "Calculate current stock for every item",
+    "lesson": null,
+    "question": "Show item name and stock (sum of signed quantities, zero if none), ordered by item_id.",
+    "hints": [
+      "Review Calculate current stock for every item.",
+      "SUM signed movement quantities."
+    ],
+    "solution": "SELECT i.name,COALESCE(SUM(m.quantity),0) AS stock FROM Items i LEFT JOIN StockMovements m ON i.item_id=m.item_id GROUP BY i.item_id,i.name ORDER BY i.item_id;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "inventory"
+  },
+  {
+    "id": 80,
+    "topic": "Find items below reorder level",
+    "lesson": null,
+    "question": "Show item name and stock for items below reorder_level, ordered by item_id.",
+    "hints": [
+      "Review Find items below reorder level.",
+      "Use HAVING after grouping."
+    ],
+    "solution": "SELECT i.name,COALESCE(SUM(m.quantity),0) AS stock FROM Items i LEFT JOIN StockMovements m ON i.item_id=m.item_id GROUP BY i.item_id,i.name,i.reorder_level HAVING COALESCE(SUM(m.quantity),0)<i.reorder_level ORDER BY i.item_id;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "inventory"
+  },
+  {
+    "id": 81,
+    "topic": "List distinct room types and prices",
+    "lesson": null,
+    "question": "Show distinct room_type and nightly_rate pairs, sorted by nightly_rate.",
+    "hints": [
+      "Review List distinct room types and prices.",
+      "Use DISTINCT for room types, not availability by date."
+    ],
+    "solution": "SELECT DISTINCT room_type,nightly_rate FROM Rooms ORDER BY nightly_rate;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "hotel"
+  },
+  {
+    "id": 82,
+    "topic": "Calculate reservation charges",
+    "lesson": null,
+    "question": "Show reservation_id and nights times rate for non-cancelled reservations, ordered by reservation_id.",
+    "hints": [
+      "Review Calculate reservation charges.",
+      "Exclude cancelled bookings."
+    ],
+    "solution": "SELECT reservation_id,nights*rate AS charge FROM Reservations WHERE status<>'Cancelled' ORDER BY reservation_id;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "hotel"
+  },
+  {
+    "id": 83,
+    "topic": "Find rooms without reservations",
+    "lesson": null,
+    "question": "Show room_id and room_type for rooms with no reservations, ordered by room_id.",
+    "hints": [
+      "Review Find rooms without reservations.",
+      "Use LEFT JOIN and IS NULL."
+    ],
+    "solution": "SELECT r.room_id,r.room_type FROM Rooms r LEFT JOIN Reservations b ON r.room_id=b.room_id WHERE b.reservation_id IS NULL ORDER BY r.room_id;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "hotel"
+  },
+  {
+    "id": 84,
+    "topic": "Calculate total monthly pay",
+    "lesson": null,
+    "question": "Show employee_id, pay_month and basic pay plus bonus, sorted by pay_month then employee_id.",
+    "hints": [
+      "Review Calculate total monthly pay.",
+      "Add basic pay and bonus."
+    ],
+    "solution": "SELECT employee_id,pay_month,basic_pay+bonus AS total_pay FROM Payroll ORDER BY pay_month,employee_id;",
+    "ordered": true,
+    "level": "Beginner",
+    "dataset": "payroll"
+  },
+  {
+    "id": 85,
+    "topic": "List employees with their managers",
+    "lesson": null,
+    "question": "Show employee name and manager name including employees without manager, ordered by employee_id.",
+    "hints": [
+      "Review List employees with their managers.",
+      "Self LEFT JOIN retains employees with no manager."
+    ],
+    "solution": "SELECT e.name AS employee,m.name AS manager FROM Employees e LEFT JOIN Employees m ON e.manager_id=m.employee_id ORDER BY e.employee_id;",
+    "ordered": true,
+    "level": "Intermediate",
+    "dataset": "payroll"
+  },
+  {
+    "id": 86,
+    "topic": "Summarize July payroll by department",
+    "lesson": null,
+    "question": "Show department name and sum of basic pay plus bonus for July 2026, ordered by department_id.",
+    "hints": [
+      "Review Summarize July payroll by department.",
+      "Filter month, join and group."
+    ],
+    "solution": "SELECT d.name,SUM(p.basic_pay+p.bonus) AS total FROM Payroll p JOIN Employees e ON p.employee_id=e.employee_id JOIN Departments d ON e.department_id=d.department_id WHERE p.pay_month='2026-07' GROUP BY d.department_id,d.name ORDER BY d.department_id;",
+    "ordered": true,
+    "level": "Advanced",
+    "dataset": "payroll"
   }
 ]
