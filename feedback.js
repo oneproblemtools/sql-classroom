@@ -82,7 +82,7 @@
  if(typeof document==='undefined')return;
  const panel=document.getElementById('sqlTutor');if(!panel)return;
  const $=id=>document.getElementById(id);let correction='';
- function clear(){panel.hidden=true;correction='';$('tutorCorrection').hidden=true;$('tutorCandidates').textContent='';$('tutorStatus').textContent=''}
+ function clear(){root.SQLClassroomAssistant?.clearTutor();panel.hidden=true;correction='';$('tutorCorrection').hidden=true;$('tutorCandidates').textContent='';$('tutorStatus').textContent=''}
  function render(error,sql,objects){clear();const list=warnings(sql,objects);if(!error&&!list.length)return;
   const a=error?analyze(error.message,error.sql||sql,objects):makeWarning(list);
   $('tutorTitle').textContent=a.title;$('tutorExplanation').textContent=a.explanation;$('tutorTip').textContent=a.tip;$('tutorCandidates').textContent=a.candidates?.length?'Possible names: '+a.candidates.join(', '):'';
