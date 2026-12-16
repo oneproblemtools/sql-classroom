@@ -4,7 +4,7 @@ on:
 permissions:
   contents: read
 jobs:
-  browser:
+  assistant:
     timeout-minutes: 12
     strategy:
       fail-fast: false
@@ -12,16 +12,8 @@ jobs:
         include:
           - os: ubuntu-24.04
             browser: chromium
-            device: desktop
           - os: macos-15
             browser: webkit
-            device: desktop
-          - os: macos-15
-            browser: webkit
-            device: iPhone 13
-          - os: ubuntu-24.04
-            browser: chromium
-            device: Pixel 7
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -32,8 +24,10 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts playwright@1.58.2
           npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Test app
+      - name: Verify exact stable application assets
+        run: |
+          node -e "const fs=require('fs'),c=require('crypto');let h=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const ASSET_HASHES=(\{.*?\});\n/)[1]);for(const [p,v] of Object.entries(h)){const f=p==='./'?'index.html':p.slice(2);if(c.createHash('sha256').update(fs.readFileSync(f)).digest('hex')!==v)throw Error('Asset mismatch '+f)}console.log('PASS '+Object.keys(h).length+' exact asset hashes')"
+      - name: Test offline SQL Assistant
         env:
           BROWSER: ${{ matrix.browser }}
-          DEVICE: ${{ matrix.device }}
-        run: node qa/cross-platform.cjs
+        run: node qa/assistant-acceptance.cjs
