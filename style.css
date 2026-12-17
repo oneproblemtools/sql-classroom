@@ -320,3 +320,146 @@ kbd{font:600 10px ui-monospace,monospace;color:var(--ink);background:var(--paper
  .study-tabs button{min-width:0;flex:1 1 44%}
 }
 @media print{.skip-link{display:none!important}}
+
+/* v2.2.1 — coordinated light workspace palette. All actions retain their existing IDs. */
+:root {
+  --bg:#eff4f8; --paper:#ffffff; --ink:#20364a; --muted:#526779; --border:#d4e0ea;
+  --blue:#215d96; --green:#087568; --violet:#65509a; --code:#f7fafd; --soft:#e6f4f0;
+  --shell-bg:#f8fafc; --section-blue:#eaf2fb; --section-teal:#e8f5f1;
+  --section-violet:#f0edf8; --section-amber:#fbf3e5; --section-slate:#edf2f7;
+  --ctl-bg:#edf2f7; --ctl-fg:#344d62; --ctl-border:#cbd9e5;
+  --ctl-blue:#e7f0fb; --ctl-blue-fg:#24598a; --ctl-blue-border:#bdd3ea;
+  --ctl-teal:#e2f2ed; --ctl-teal-fg:#126b60; --ctl-teal-border:#b7dacf;
+  --ctl-violet:#f0ebfa; --ctl-violet-fg:#604694; --ctl-violet-border:#d8caed;
+  --ctl-amber:#fcf1df; --ctl-amber-fg:#825412; --ctl-amber-border:#ead1a8;
+  --ctl-red:#fbecee; --ctl-red-fg:#a23e4d; --ctl-red-border:#e7c3c9;
+  --primary-bg:#087568; --primary-hover:#096459; --primary-fg:#fff;
+  --active-bg:#285e91; --active-fg:#fff;
+}
+body.dark {
+  --bg:#121d29; --paper:#1b2a39; --ink:#e5edf6; --muted:#b5c5d6; --border:#3b4d60;
+  --blue:#9bc8f5; --green:#89ddc4; --violet:#c9b4f6; --code:#162332; --soft:#203d3a;
+  --shell-bg:#192735; --section-blue:#20364d; --section-teal:#203b3a;
+  --section-violet:#302d48; --section-amber:#393222; --section-slate:#243545;
+  --ctl-bg:#293b4b; --ctl-fg:#d9e5f0; --ctl-border:#486075;
+  --ctl-blue:#263e57; --ctl-blue-fg:#bcddff; --ctl-blue-border:#4b6988;
+  --ctl-teal:#224940; --ctl-teal-fg:#a4ebd6; --ctl-teal-border:#456e64;
+  --ctl-violet:#39334f; --ctl-violet-fg:#e0d0fc; --ctl-violet-border:#655981;
+  --ctl-amber:#443a26; --ctl-amber-fg:#f7dba8; --ctl-amber-border:#76603d;
+  --ctl-red:#483039; --ctl-red-fg:#ffc8d0; --ctl-red-border:#805260;
+  --primary-bg:#127b6b; --primary-hover:#0b6b60; --primary-fg:#fff;
+  --active-bg:#acd2fa; --active-fg:#142b42;
+}
+/* Main shell */
+body{background:var(--bg)}
+header{background:#19394f;box-shadow:0 2px 8px #20364a20}
+header .logo{background:#138274;border-color:#74c5b9}
+header button{background:#2d536b;border-color:#56768a;color:#f7fbff}
+header button:not(:disabled):hover{background:#3b617a;border-color:#91b5c9}
+body.dark header{background:#142b3c}
+#workspaceSidebar{background:var(--shell-bg);border-right-color:var(--border)}
+#workspaceSidebar .section-title{color:var(--muted)}
+.database-library{background:var(--section-blue);border-color:var(--ctl-blue-border);border-left:3px solid var(--ctl-blue-fg)}
+.database-library select,.database-library input{background:var(--paper)}
+.recovery-box{background:var(--section-amber);border-color:var(--ctl-amber-border)}
+.recovery-box summary{color:var(--ctl-amber-fg)}
+#objects{background:var(--paper);border:1px solid var(--border);border-radius:7px;padding:3px}
+#objects .object-group{background:var(--section-slate);padding:8px 7px 5px;border-radius:4px}
+#objects button:hover,#objects button.active{background:var(--section-teal);color:var(--ctl-teal-fg)}
+.app-health{background:var(--shell-bg)}
+.app-health summary{color:var(--ctl-blue-fg)}
+.update-ready{color:var(--ctl-teal-fg);padding:5px 0 8px}
+.health-item{background:var(--paper)}
+/* The two resources are a single right-aligned action group, not dispersed columns. */
+.student-guide-bar {
+  display:block;padding:0!important;background:var(--section-blue);color:var(--ink);
+  border-block:1px solid var(--ctl-blue-border)
+}
+.student-guide-inner{max-width:1800px;margin-inline:auto;display:flex;align-items:center;gap:12px;min-width:0;padding:9px 18px}
+.student-guide-copy{min-width:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.student-guide-copy strong{font-size:13px;color:var(--ctl-blue-fg);font-weight:700}
+.student-guide-copy span{color:var(--muted);font-size:12px}
+.student-guide-actions{display:flex;align-items:center;gap:7px;margin-inline-start:auto;flex:0 0 auto}
+.student-guide-bar .resource-action {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
+  min-height:36px;padding:6px 10px!important;margin:0;border-radius:6px;
+  background:var(--ctl-blue);color:var(--ctl-blue-fg);border:1px solid var(--ctl-blue-border);
+  box-shadow:0 1px 2px #213c5520;font-size:12px;font-weight:650;text-decoration:none
+}
+.student-guide-bar .resource-action.manual-action{background:var(--ctl-violet);color:var(--ctl-violet-fg);border-color:var(--ctl-violet-border)}
+.student-guide-bar .resource-action:hover{border-color:currentColor;filter:brightness(.97)}
+.resource-action .file-kind{display:inline-block!important;font-size:10px!important;letter-spacing:.03em;font-weight:750;line-height:1.2;background:var(--paper);color:inherit;border:1px solid currentColor;border-radius:4px;padding:3px 5px}
+body.dark .student-guide-bar{background:var(--section-blue);color:var(--ink)}
+body.dark .student-guide-bar .resource-action:hover{filter:brightness(1.12)}
+/* Each mode and panel header uses coordinated, subdued semantic fills. */
+.modebar{gap:6px;background:var(--bg);border-bottom-color:var(--border)}
+.modebar button{background:var(--ctl-bg);border-color:var(--ctl-border);color:var(--ctl-fg);font-weight:650}
+#dashboardMode,#learnMode{background:var(--ctl-blue);color:var(--ctl-blue-fg);border-color:var(--ctl-blue-border)}
+#guidedMode{background:var(--ctl-teal);color:var(--ctl-teal-fg);border-color:var(--ctl-teal-border)}
+#testMode{background:var(--ctl-amber);color:var(--ctl-amber-fg);border-color:var(--ctl-amber-border)}
+#studyMode,#teacherMode{background:var(--ctl-violet);color:var(--ctl-violet-fg);border-color:var(--ctl-violet-border)}
+.modebar button.mode-active,.modebar button[aria-pressed="true"],body.dark .modebar button.mode-active{background:var(--active-bg);color:var(--active-fg);border-color:var(--active-bg);box-shadow:0 1px 4px #233d5320}
+.panel{border-color:var(--border);box-shadow:0 2px 6px #263d530b}
+.panel-title{background:var(--section-slate)}
+.panel-title h2{color:var(--ink);font-weight:700}
+.editor .panel-title,#learnPanel>.panel-title,#dashboardPanel>.panel-title{background:var(--section-blue);border-left:3px solid var(--ctl-blue-fg)}
+#guidedPanel>.panel-title,#practicePanel>.panel-title{background:var(--section-teal);border-left:3px solid var(--ctl-teal-fg)}
+#testPanel>.panel-title{background:var(--section-amber);border-left:3px solid var(--ctl-amber-fg)}
+#teacherPanel>.panel-title,#studyPanel>.panel-title,#erdPanel>.panel-title,#designerPanel>.panel-title{background:var(--section-violet);border-left:3px solid var(--ctl-violet-fg)}
+section.panel:has(>.panel-title>#csv)>.panel-title{background:var(--section-teal);border-left:3px solid var(--ctl-teal-fg)}
+.query-tabbar{background:var(--section-blue)}
+.editor-tools{background:var(--shell-bg)}
+.edit-wrap{background:var(--code)}
+#editorGutter{background:var(--section-slate)}
+.editor-status{background:var(--section-slate)}
+.editor-details{background:var(--shell-bg)}
+.editor .actions{background:var(--paper)}
+.shortcut-guide{background:var(--section-blue)}
+#bookPanel{background:var(--section-amber);border-color:var(--ctl-amber-border)}
+#bookPanel>details>summary{color:var(--ctl-amber-fg)}
+/* Secondary actions are consistently tinted; teal remains the main execution action. */
+button{background:var(--ctl-bg);color:var(--ctl-fg);border-color:var(--ctl-border);border-radius:6px;transition:background-color .12s,border-color .12s,box-shadow .12s}
+button:not(:disabled):hover{border-color:currentColor;box-shadow:0 1px 3px #21394d15}
+button:disabled{opacity:.48;box-shadow:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+button.primary{background:var(--primary-bg);border-color:var(--primary-bg);color:var(--primary-fg)}
+button.primary:not(:disabled):hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+#librarySwitch,#openDb,#importSql,#formatQuery,#editorComplete,#newQueryTab,#renameQueryTab,#openERD,#tutorOpen,#erdRefresh,#visualNext,#prevLesson,#nextLesson{
+  background:var(--ctl-blue);color:var(--ctl-blue-fg);border-color:var(--ctl-blue-border)
+}
+#saveDb,#saveQueryLocal,#snapshot,#copy,#csv,#exportSql,#exportQueryDrafts,#erdExport,#designerCopy,#tutorCopy{
+  background:var(--ctl-teal);color:var(--ctl-teal-fg);border-color:var(--ctl-teal-border)
+}
+#visualize,#openAssistant,#openDesigner,#assistantTopicAsk,#tutorAskAssistant,#designerOpenSQL{
+  background:var(--ctl-violet);color:var(--ctl-violet-fg);border-color:var(--ctl-violet-border)
+}
+#resetDb,#undo,#recoveryRefresh,#integrityCheck,#restoreSamples,#exerciseHintBtn,#exerciseSolutionBtn{
+  background:var(--ctl-amber);color:var(--ctl-amber-fg);border-color:var(--ctl-amber-border)
+}
+#newDb,#clear,#clearHistory,#assistantClear,#replaceAll{
+  background:var(--ctl-red);color:var(--ctl-red-fg);border-color:var(--ctl-red-border)
+}
+#run{background:var(--primary-bg);color:var(--primary-fg);border-color:var(--primary-bg);font-weight:700}
+#run:not(:disabled):hover{background:var(--primary-hover)}
+#openAssistant{font-weight:700}
+#objects button,#examples button,#history button{background:transparent;border-color:transparent;color:var(--ink)}
+#objects button:hover,#objects button.active,#examples button:hover,#history button:hover{background:var(--section-teal);color:var(--ctl-teal-fg)}
+.query-tab button{background:transparent;color:var(--ink)}
+.query-tab.active{background:var(--paper);border-color:var(--ctl-blue-fg)}
+#assistantDialog .assistant-head{background:var(--section-blue)}
+#assistantDialog .assistant-options,#assistantDialog .assistant-browse{background:var(--shell-bg)}
+#assistantDialog .assistant-question{background:var(--section-teal)}
+#assistantDialog .assistant-chip{background:var(--ctl-blue);color:var(--ctl-blue-fg);border-color:var(--ctl-blue-border)}
+#assistantDialog .assistant-composer{background:var(--paper)}
+@media(max-width:780px){
+  .student-guide-inner{padding:8px 12px;gap:6px;flex-wrap:wrap}
+  .student-guide-copy{flex:1 1 100%;gap:2px 6px}
+  .student-guide-actions{margin-inline-start:0;flex:1 1 100%;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .student-guide-bar .resource-action{width:100%!important;min-width:0;white-space:normal;min-height:44px!important;padding:6px!important;font-size:11px!important;gap:5px;text-align:center}
+  .resource-action .file-kind{padding:2px 4px;font-size:9px!important;flex-shrink:0}
+  #workspaceSidebar{border-right:0}
+}
+@media print{.student-guide-bar{display:none!important}}
+
+/* Maintain an unmistakable active mode across semantic button tones. */
+.modebar button.mode-active,.modebar button[aria-pressed="true"]{background:var(--active-bg)!important;color:var(--active-fg)!important;border-color:var(--active-bg)!important}

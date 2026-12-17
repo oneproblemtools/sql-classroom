@@ -68,3 +68,7 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: node qa/assistant-acceptance.cjs
+      - name: Verify professional workspace palette and resource links
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/ui-palette.test.cjs
