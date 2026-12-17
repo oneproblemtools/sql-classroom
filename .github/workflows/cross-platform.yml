@@ -37,3 +37,34 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           DEVICE: ${{ matrix.device }}
         run: node qa/cross-platform.cjs
+  assistant:
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            browser: chromium
+          - os: macos-15
+            browser: webkit
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.58.2
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Verify exact stable application assets
+        run: |
+          node -e "const fs=require('fs'),c=require('crypto');let h=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const ASSET_HASHES=(\{.*?\});\n/)[1]);for(const [p,v] of Object.entries(h)){const f=p==='./'?'index.html':p.slice(2);if(c.createHash('sha256').update(fs.readFileSync(f)).digest('hex')!==v)throw Error('Asset mismatch '+f)}console.log('PASS '+Object.keys(h).length+' exact asset hashes')"
+      - name: Test all DBMS concepts and existing assistant regression
+        run: |
+          node qa/dbms-reference.test.cjs
+          node --test qa/assistant.test.cjs qa/assistant-schema.test.cjs qa/assistant-language-history.test.cjs
+      - name: Test offline SQL Assistant
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/assistant-acceptance.cjs

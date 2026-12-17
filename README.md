@@ -1,11 +1,11 @@
-# SQL Classroom by Ateliq v2.1.0
+# SQL Classroom by Ateliq v2.2.0
 
 Learn, practice and master SQL for free. Open **https://oneproblemtools.github.io/sql-classroom/** in a supported browser. Wait for "Offline cache ready" before disconnecting. No account or database server required.
 
-- SQL Assistant: local English/Roman Urdu SQL support, read-only query previews and offline help.
-- [Detailed interactive manual](https://github.com/oneproblemtools/sql-classroom/releases/download/v2.1.0/SQL_Classroom_v2.1.0_Interactive_Manual.html).
+- SQL Assistant: 220 offline bilingual DBMS and SQL concepts, nine browsable topic categories, comparison answers, read-only query previews and offline help. Covers database fundamentals, architecture, ER modeling, keys, normalization, relational algebra, SQL, transactions, recovery, security and performance.
+- [Detailed interactive manual (v2.1; core workspace still applies)](https://github.com/oneproblemtools/sql-classroom/releases/download/v2.1.0/SQL_Classroom_v2.1.0_Interactive_Manual.html).
 - Student guide: [Download the two-page PDF](SQL_Classroom_Student_Guide.pdf).
-- Windows x64: [Portable package](https://github.com/oneproblemtools/sql-classroom/releases/download/v2.1.0/SQL_Classroom_v2.1.0_Windows_x64_Portable.zip); extract and start using the included launcher.
+- Windows x64: [Portable package](https://github.com/oneproblemtools/sql-classroom/releases/download/v2.2.0/SQL_Classroom_v2.2.0_Windows_x64_Portable.zip); extract and start using the included launcher.
 - macOS, Linux, Android and iPhone/iPad: use the installable web app where supported, or a normal browser tab. Installation menus vary by browser.
 - Practice SQL with fictional local databases; explore lessons, test and practice mode, projects, teacher assignments, diagrams, resources and progress. Export your work before clearing site data. The portable edition and browser edition have separate data.
 - Web release tested using Chromium and WebKit browser automation. Physical macOS, Linux, Android and iOS device installation is not independently certified.
