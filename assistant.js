@@ -104,7 +104,7 @@
   const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/\b(?:datbase|databse|dababase)\b/g,'database').replace(/[_-]/g,' ').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
   const aliases = topics.flatMap(t => t[2].map(a => ({id:t[0],a:normalize(a)}))).sort((a,b)=>b.a.length-a.a.length);
   const ambiguous = new Set(['data','information','entity','relationship','instance','domain','selection','projection','query','queries','security','recovery','consistency','isolation','schedule','lock','locks','audit','encryption','authentication','authorization','cursor','procedure','row','rows','record','records','field','fields','relation','select','where','like','between','limit','offset','count','sum','average','minimum','maximum','max','min','join','create','alter','insert','update','delete','drop','default','check','view','views','index','indexes','rank','unique','except','exists','union','commit','rollback','backup','trigger','null','column','columns','table','tables']);
-  const suggestions=['DB vs DBMS','Data vs Information','What is a primary key?','INNER JOIN vs LEFT JOIN','WHERE vs HAVING','What is normalization?','DELETE vs DROP','How does GROUP BY work?'];
+  const suggestions=['Oracle compatibility','DB vs DBMS','Data vs Information','What is a primary key?','INNER JOIN vs LEFT JOIN','WHERE vs HAVING','What is normalization?','DELETE vs DROP','How does GROUP BY work?'];
   const unsure='I only answer SQL and database questions from my built-in reference. Try a specific topic such as SELECT, primary key, JOIN, normalization or a SQLite error. I cannot inspect your live database in this version.';
   const exactTopics = new Set(aliases.map(x=>x.a));
   const lookup = new Map(aliases.map(x=>[x.a,x.id]));
@@ -453,7 +453,12 @@
     }catch{return []}
   }
   function answerWithContext(input,context,tutor,language='auto'){
-    const raw=String(input??''),translated=romanRequest(raw),englishSchema=!translated&&!exactConcept(raw)&&schemaAnswer(raw,context,tutor),cue=!englishSchema&&!exactConcept(raw)&&romanCue.test(raw),roman=language==='roman'||(language!=='english'&&(!!translated||cue));
+    const raw=String(input??'');
+    if(/^(?:oracle (?:compatibility|mode|sql)|how to run oracle sql|oracle sql kaise (?:run|chalaye)|oracle compatibility kya hai)[?.! ]*$/i.test(raw.trim())){
+      const roman=language==='roman'||(language!=='english'&&/kaise|kya hai/i.test(raw));
+      return {kind:'answer',source:'compatibility',message:roman?'Offline Oracle madad':'Offline Oracle compatibility help',topics:[{id:'oracle-compatibility',title:'Oracle SQL in SQL Classroom',explanation:roman?'Practice workspace mein SQL dialect se Auto ya Oracle compatibility select karein. NVL, DUAL, SYSDATE, MINUS, ANY/ALL aur simple (+) joins supported hain. Result mein converted SQL dekhein. GRANT, REVOKE aur PL/SQL supported nahi hain. Compatibility guide mein limitations dekhein.':'Choose Auto (native SQLite first) or Oracle compatibility in the Practice workspace. Supported examples include NVL, DUAL, SYSDATE, MINUS, simple ANY/ALL and (+) joins. Expand View executed SQLite SQL to learn the conversion. GRANT, REVOKE and PL/SQL are not implemented. See the Compatibility guide for limitations.',sql:'SELECT NVL(NULL, 42) FROM DUAL;'}]};
+    }
+    const translated=romanRequest(raw),englishSchema=!translated&&!exactConcept(raw)&&schemaAnswer(raw,context,tutor),cue=!englishSchema&&!exactConcept(raw)&&romanCue.test(raw),roman=language==='roman'||(language!=='english'&&(!!translated||cue));
     let r;
     if(translated)r=answerEnglish(translated,context,tutor);
     else if(englishSchema)r=englishSchema;
@@ -495,7 +500,7 @@
     }
     renderContext();renderPrivacy();
   }
-  function setTutor(error,sql,s){
+  function setTutor(error,sql,s,compatibility=[]){
     setContext(s);
     if(!root.sqlFeedback){lastTutor=null;return;}
     const objects=context?.objects||[];
@@ -503,6 +508,7 @@
       const a=root.sqlFeedback.analyze(error.message,error.sql||sql,objects);
       lastTutor={title:a.title,explanation:a.explanation,tip:a.tip,candidates:a.candidates||[],correction:typeof a.correction==='string'&&a.correction.length<=250000?a.correction:''};
     }else{
+      if(compatibility.length){lastTutor={title:'Oracle SQL converted',explanation:compatibility.map(c=>c.notes.join(' ')+'\nExecuted SQLite: '+c.executedSql).join('\n').slice(0,8000),tip:'The original SQL remains in the editor. Review the executed SQLite SQL in Results.'};return;}
       const w=root.sqlFeedback.warnings(sql,objects);
       lastTutor=w.length?{title:'Review your SQL',explanation:w.join('\n'),tip:'These are learning hints, not necessarily errors. Your original query and results remain unchanged.'}:null;
     }
@@ -548,7 +554,7 @@
   }
   function renderChips(){
     chips.replaceChildren();
-    const items=language.value==='roman'?['Tables dikhao','DB aur DBMS mein kya farq hai?','Primary key kya hoti hai?','INNER JOIN aur LEFT JOIN mein kya farq hai?','Normalization kya hai?','Students ke records kitne hain?','Last error samjhao']:['List tables','Explain last error',...suggestions];
+    const items=language.value==='roman'?['Oracle compatibility kya hai','Tables dikhao','DB aur DBMS mein kya farq hai?','Primary key kya hoti hai?','INNER JOIN aur LEFT JOIN mein kya farq hai?','Normalization kya hai?','Students ke records kitne hain?','Last error samjhao']:['List tables','Explain last error',...suggestions];
     for(const q of items){const button=node('button','assistant-chip',q);button.type='button';button.addEventListener('click',()=>submit(q));chips.append(button);}
     input.placeholder=language.value==='roman'?'e.g. Primary key kya hoti hai?':'e.g. What is a foreign key?';
   }

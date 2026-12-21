@@ -1,3 +1,4 @@
+import {planSql,applyPlan,DIALECTS,tokenize} from './oracle-compat.mjs';
 // SQLite WASM adapter. No network database, no SQL simulation.
 const MAX_ROWS=500, MAX_FILE=16*1024*1024, MAX_SQL=250000;
 const enc=new TextEncoder();
@@ -15,7 +16,22 @@ export class Engine{
  bytes(){this.committed();const b=this.c.sqlite3_js_db_export(this.db.pointer);if(b.length>MAX_FILE)throw Error('Database exceeds the 16 MB classroom limit.');return b;}
  async save(){if(!this.transaction())await this.store.write({bytes:this.bytes(),meta:this.meta});}
  state(){const catalog=this.store.catalog?.();return {workspaceId:catalog?.active||'legacy',libraryEpoch:catalog?.epoch||'initial',name:this.meta.name,version:this.c.sqlite3_libversion(),transaction:this.transaction(),objects:this.db.selectObjects("SELECT name,type,sql FROM sqlite_schema WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type,name").map((o,i)=>{let columns=[];if(i<200){try{columns=this.db.selectArrays('PRAGMA table_xinfo('+quoteId(o.name)+')').slice(0,256).filter(c=>c[6]!==1).map(c=>({name:c[1],type:c[2]}))}catch{}}return {...o,columns}}),canUndo:!!this.meta.snapshot,history:this.meta.history,dark:this.meta.dark};}
- execute(sql){if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);p=this.db.prepare(stmt);const columns=p.columnCount?p.getColumnNames():null,rows=[];let truncated=false;while(p.step()){if(rows.length<MAX_ROWS)rows.push(p.get([]).map(cell));else truncated=true;}results.push(columns?{sql:stmt.trim(),columns,rows,truncated}:{sql:stmt.trim(),changes:this.c.sqlite3_total_changes(this.db.pointer)-before});}catch(e){error={message:e.message,sql:stmt.trim()};break;}finally{p?.finalize();}}}finally{this.c.sqlite3_progress_handler(this.db.pointer,0,0,0);}return {results,error,ms:Math.round((performance.now()-start)*10)/10};}
+ execute(sql,{dialect='sqlite'}={}){if(!DIALECTS.includes(dialect))throw Error('Unknown SQL dialect.');if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);let plan=null;
+ if(dialect==='auto'){
+ const ctx={dialect,hasObject:n=>!!this.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name=? COLLATE NOCASE",[n]),hasColumn:n=>this.state().objects.some(o=>o.columns.some(c=>c.name.toUpperCase()===n.toUpperCase()))};
+ const head=tokenize(stmt).slice(0,5).map(t=>t.kind==='word'?t.text.toUpperCase():t.text);
+ // Explicit Oracle DDL must be routed before prepare: newer SQLite can accept
+ // DROP CONSTRAINT at prepare time but reject this constraint at execution time.
+ if(head[0]==='ALTER'&&head[1]==='TABLE'&&['ADD','DROP','MODIFY'].includes(head[3])||head[0]==='CREATE'&&head[1]==='OR'&&head[2]==='REPLACE'||head[0]==='TRUNCATE'){
+  const candidate=planSql(stmt,ctx);if(candidate.kind!=='native')plan=candidate;
+ }
+ if(!plan){try{p=this.db.prepare(stmt)}catch(nativeError){plan=planSql(stmt,ctx);if(plan.kind==='native')throw nativeError;}}
+ }
+ else if(dialect==='oracle')plan=planSql(stmt,{dialect});
+ if(plan&&['rebuild','replace-view','truncate'].includes(plan.kind)){const applied=applyPlan(this.db,plan,{inTransaction:this.transaction()});results.push({sql:stmt.trim(),changes:applied.changes,compatibility:{kind:plan.kind,notes:plan.notes,executedSql:applied.executedSql}});continue}
+ if(!p)p=this.db.prepare(plan?.sql||stmt);
+ const compatibility=plan&&plan.kind!=='native'?{kind:plan.kind,notes:plan.notes,executedSql:plan.sql}:undefined;
+ const columns=p.columnCount?p.getColumnNames():null,rows=[];let truncated=false;while(p.step()){if(rows.length<MAX_ROWS)rows.push(p.get([]).map(cell));else truncated=true;}results.push(columns?{sql:stmt.trim(),columns,rows,truncated,...(compatibility?{compatibility}:{})}:{sql:stmt.trim(),changes:this.c.sqlite3_total_changes(this.db.pointer)-before,...(compatibility?{compatibility}:{})});}catch(e){error={message:e.message,sql:stmt.trim()};break;}finally{p?.finalize();}}}finally{this.c.sqlite3_progress_handler(this.db.pointer,0,0,0);}return {results,error,ms:Math.round((performance.now()-start)*10)/10};}
  visualize(queries){
   this.committed();
   if(!Array.isArray(queries)||!queries.length||queries.length>14||queries.some(q=>typeof q!=='string'||!q.trim()||q.length>25000))throw Error('Invalid visualization request.');
@@ -79,5 +95,5 @@ export class Engine{
   try{await this.save()}catch(e){this.db=old;this.meta=oldMeta;candidate.close();throw e}
   old.close();return this.state();
  }
- async request(path,d={}){switch(path){case 'state':return this.state();case 'run':{const r=this.execute(d.sql);this.meta.history=[d.sql,...this.meta.history.filter(x=>x!==d.sql)].slice(0,25);await this.save();return {...r,state:this.state()};}case 'inspect':return this.inspect(d.name);case 'workspace':return this.replace(d.mode,d.data);case 'snapshot':this.meta.snapshot=this.bytes();await this.save();return this.state();case 'preferences':if(d.clearHistory)this.meta.history=[];if(typeof d.dark==='boolean')this.meta.dark=d.dark;await this.save();return this.state();case 'export-db':return this.bytes();case 'export-sql':return this.dump();default:throw Error('Unknown request.');}}
+ async request(path,d={}){switch(path){case 'state':return this.state();case 'run':{const r=this.execute(d.sql,{dialect:d.dialect||'auto'});this.meta.history=[d.sql,...this.meta.history.filter(x=>x!==d.sql)].slice(0,25);await this.save();return {...r,state:this.state()};}case 'inspect':return this.inspect(d.name);case 'workspace':return this.replace(d.mode,d.data);case 'snapshot':this.meta.snapshot=this.bytes();await this.save();return this.state();case 'preferences':if(d.clearHistory)this.meta.history=[];if(typeof d.dark==='boolean')this.meta.dark=d.dark;await this.save();return this.state();case 'export-db':return this.bytes();case 'export-sql':return this.dump();default:throw Error('Unknown request.');}}
 }

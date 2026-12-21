@@ -461,5 +461,6 @@ button.primary:not(:disabled):hover{background:var(--primary-hover);border-color
 }
 @media print{.student-guide-bar{display:none!important}}
 
-/* Maintain an unmistakable active mode across semantic button tones. */
 .modebar button.mode-active,.modebar button[aria-pressed="true"]{background:var(--active-bg)!important;color:var(--active-fg)!important;border-color:var(--active-bg)!important}
+
+.dialect-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px 12px;background:var(--soft);border-bottom:1px solid var(--border);font-size:12px}.dialect-bar label{font-weight:700;color:var(--ink)}.dialect-bar select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:6px 8px;max-width:100%}.dialect-bar span{color:var(--muted);flex:1 1 210px}.dialect-bar a{color:var(--blue);font-weight:650}.compat-result{background:var(--soft);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:7px;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}.compat-result p{margin:4px 0;color:var(--ink)}.compat-result summary{cursor:pointer;color:var(--blue);font-weight:650}.compat-result pre{white-space:pre-wrap;overflow-wrap:anywhere}
