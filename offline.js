@@ -13,6 +13,7 @@
   const waiting=registration?.waiting,installing=registration?.installing;
   text(update,waiting?'Update ready. Save your work, close all SQL Classroom windows and reopen the app.':installing?'Downloading and verifying app update…':'No downloaded update waiting.');
   $('updateReady').hidden=!waiting;
+  $('updateAction').hidden=!waiting;
  }
  async function verify(repair=false){
   if(checking)return;checking=true;$('verifyOffline').disabled=true;
@@ -44,7 +45,13 @@
  $('verifyOffline').onclick=()=>verify(navigator.onLine);
  $('checkUpdates').onclick=checkUpdate;
  $('protectStorage').onclick=async()=>{try{if(typeof navigator.storage?.persist==='function')await navigator.storage.persist()}catch{}await storageInfo()};
- $('offlineTools').addEventListener('toggle',()=>{if($('offlineTools').open){storageInfo();updateState()}});
+ const settings=$('settingsDialog');let opener=null;
+ function openSettings(from){opener=from;if(!settings.open)settings.showModal();storageInfo();updateState();if(from===$('updateAction'))$('updateReady').focus();}
+ $('updateReady').tabIndex=-1;
+ $('openSettings').onclick=()=>openSettings($('openSettings'));
+ $('updateAction').onclick=()=>openSettings($('updateAction'));
+ $('closeSettings').onclick=()=>settings.close();
+ settings.addEventListener('close',()=>{(opener&&!opener.hidden?opener:$('openSettings')).focus();opener=null;});
  window.addEventListener('online',()=>{verify();checkUpdate()});window.addEventListener('offline',()=>verify());
  if(!('serviceWorker' in navigator)){text(status,'Offline cache unavailable');text(detail,'This browser does not support service workers.');$('checkUpdates').disabled=true;$('verifyOffline').disabled=true;return}
  navigator.serviceWorker.addEventListener('controllerchange',()=>verify());

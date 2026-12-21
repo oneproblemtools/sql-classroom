@@ -464,3 +464,79 @@ button.primary:not(:disabled):hover{background:var(--primary-hover);border-color
 .modebar button.mode-active,.modebar button[aria-pressed="true"]{background:var(--active-bg)!important;color:var(--active-fg)!important;border-color:var(--active-bg)!important}
 
 .dialect-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:9px 12px;background:var(--soft);border-bottom:1px solid var(--border);font-size:12px}.dialect-bar label{font-weight:700;color:var(--ink)}.dialect-bar select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:6px 8px;max-width:100%}.dialect-bar span{color:var(--muted);flex:1 1 210px}.dialect-bar a{color:var(--blue);font-weight:650}.compat-result{background:var(--soft);border:1px solid var(--border);border-left:4px solid var(--green);border-radius:7px;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}.compat-result p{margin:4px 0;color:var(--ink)}.compat-result summary{cursor:pointer;color:var(--blue);font-weight:650}.compat-result pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* v2.3.1 — calm, task-focused workspace; maintenance is in Settings. */
+:root{--bg:#f2f5f8;--shell-bg:#fafbfd;--paper:#fff;--ink:#1e3445;--border:#dbe3ea;--muted:#5a6c7d;--section-blue:#eff5fa;--section-teal:#eaf5f1;--section-violet:#f3f0f8;--section-slate:#f5f7f9;--ctl-bg:#f1f5f8;--ctl-border:#d9e3eb;--active-bg:#245b86;--code:#fcfdff}
+body.dark{--bg:#14202b;--shell-bg:#192735;--paper:#1e2e3d;--ink:#e6edf5;--border:#3b4d60;--muted:#b5c5d6;--section-blue:#233a50;--section-teal:#203b3a;--section-violet:#302d48;--section-slate:#253747;--ctl-bg:#293b4b;--ctl-border:#486075;--active-bg:#acd2fa;--code:#152230}
+header{min-height:62px;padding:9px 20px;box-shadow:none;border-bottom:1px solid #315267}
+header .brand{gap:10px}header .brand strong{font-size:18px}header .brand small{font-size:11px}header .logo{padding:8px 10px}
+header .header-actions{gap:10px}#offlineStatus,#engine{font-size:11px}#openSettings{display:inline-flex;align-items:center;gap:5px}
+.student-guide-bar{background:var(--paper);border-block:0;border-bottom:1px solid var(--border)}
+body.dark .student-guide-bar{background:var(--paper)}
+.student-guide-inner{padding:7px 18px;gap:8px}.student-guide-copy{gap:7px}
+.student-guide-bar .resource-action{background:var(--paper);border:1px solid var(--border);box-shadow:none;min-height:32px;color:var(--blue)}
+.student-guide-bar .resource-action.manual-action{background:var(--paper);color:var(--violet);border-color:var(--border)}
+.update-action{background:var(--primary-bg);color:#fff;border-color:var(--primary-bg);font-size:12px;white-space:nowrap}
+.update-action[hidden]{display:none!important}
+#settingsDialog{padding:0;width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid var(--border);border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 18px 65px #142a4845}
+#settingsDialog::backdrop{background:#122c40a6}
+.settings-heading{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);background:var(--section-blue)}
+.settings-heading h2{margin:0;font-size:20px}.settings-heading small{color:var(--muted)}
+.settings-body{padding:16px 20px}.settings-appearance{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 16px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.settings-appearance h3{margin:0;font-size:15px}.settings-appearance p{margin:3px 0;color:var(--muted);font-size:13px}
+.settings-health .health-content{grid-template-columns:1fr;gap:8px;padding:0}.settings-health .health-item{border:1px solid var(--border);background:var(--shell-bg);padding:12px;border-radius:7px}.settings-health .health-item p{margin:6px 0 10px}
+#updateReady:not([hidden]){padding:12px;border:1px solid var(--ctl-teal-border);background:var(--section-teal);border-radius:7px;margin-top:10px}
+main{max-width:1800px;grid-template-columns:252px minmax(0,1fr)}
+#workspaceSidebar{padding:12px}.database-library{background:var(--paper);border:1px solid var(--border);border-radius:8px;padding:10px}.database-library #librarySwitch{margin-top:5px}
+#workspaceSidebar .section-title{margin:12px 0 6px}.sidebar-tools{margin:10px 0;padding:8px;border:1px solid var(--border);background:var(--paper);border-radius:7px}.sidebar-tools>summary{cursor:pointer;font-weight:650;color:var(--blue);font-size:12px}.sidebar-tools[open]>summary{margin-bottom:8px}
+.workspace-actions{gap:5px}.workspace-actions button{padding:7px 4px}.extra-practice{margin-top:9px}
+.main{padding:14px 20px}.modebar{gap:4px;padding:0 0 9px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+.modebar button{background:transparent!important;border-color:transparent!important;color:var(--muted)!important;box-shadow:none;font-size:13px;padding:8px 11px}
+.modebar button.mode-active,.modebar button[aria-pressed=true]{background:var(--active-bg)!important;border-color:var(--active-bg)!important;color:var(--active-fg)!important;box-shadow:none}
+.modebar button:not(.mode-active):hover{background:var(--section-blue)!important;color:var(--blue)!important}
+#practicePanel>.intro{margin:0 0 10px;align-items:center}#practicePanel>.intro h1{font-size:23px;margin:0 0 2px}#practicePanel>.intro p{font-size:12px}
+.editor .panel-title{background:var(--paper);border-left:0;padding:9px 12px}.editor .panel-title h2{font-size:14px}.editor .panel-title span{font-size:11px}
+.query-tabbar{background:var(--section-slate);padding:4px 8px;gap:8px;align-items:center}
+.query-tab-track{min-width:0;display:flex;align-items:center;gap:5px;flex:0 1 auto;overflow:hidden}
+#queryTabs{flex:0 1 auto;min-width:0;gap:3px}
+.query-tab{border-color:transparent;background:transparent;border-radius:5px}.query-tab.active{background:var(--paper);border-color:var(--border);box-shadow:inset 0 -2px var(--blue)}
+.query-tab button{background:transparent;padding:5px 8px;max-width:135px}.query-tab .tab-close{padding:4px 6px}
+#newQueryTab{width:32px;height:32px;padding:0;flex:0 0 32px;font-size:20px;line-height:1;background:var(--paper);border:1px solid var(--border);color:var(--blue)}
+#renameQueryTab{margin-left:auto;background:transparent;color:var(--muted);border-color:transparent;white-space:nowrap}
+.editor .actions{padding:7px 10px;gap:5px;border-bottom:1px solid var(--border)}.editor .actions button{font-size:12px;min-height:33px;padding:6px 9px}
+.editor .actions #run{background:var(--primary-bg);color:white;font-weight:700}.editor .actions #transaction{margin-left:auto;font-size:11px}
+.editor-tools{background:var(--paper);padding:5px 10px;gap:5px}.editor-tools button{font-size:11px;padding:5px 8px;min-height:30px}
+.editor-tools #draftStatus{font-size:10px;color:var(--muted);margin-left:0}
+.dialect-bar{border:0;padding:0;background:transparent;margin-left:auto;gap:5px;flex:0 1 auto;font-size:11px}.dialect-bar select{font-size:11px;padding:5px;min-height:30px;width:auto}.dialect-bar #sqlDialectHint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.dialect-bar a{font-size:11px;white-space:nowrap}
+.editor-status{background:var(--paper);padding:4px 10px}.editor-details{background:var(--paper)}.editor-details summary{padding:7px 10px}
+#editorToolMessage:empty{display:none}.shortcut-guide{background:var(--section-slate);padding:7px 10px}.shortcut-guide small{display:block;margin-top:3px}.shortcut-grid{gap:4px 8px}
+@media(min-width:781px){.edit-wrap{min-height:210px}.student-guide-actions{gap:6px}}
+@media(max-width:780px){
+ main{display:block}header{min-height:60px;padding:6px 10px}header .brand small{display:none}header .brand strong{font-size:16px}.header-actions #engine{display:none}.header-actions #offlineStatus{max-width:105px}.header-actions #openSettings{padding:6px 8px}
+ .student-guide-inner{padding:5px 10px;gap:4px}.student-guide-copy{display:none}.student-guide-actions{display:flex;flex-wrap:wrap;gap:5px}.student-guide-actions .resource-action,.student-guide-actions .update-action{flex:1 1 auto;width:auto!important;min-height:44px!important;padding:5px 7px!important}
+ .main{padding:10px}.modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-bottom:8px}.modebar button{font-size:12px;padding:5px;min-height:44px}
+ .query-tabbar{padding:5px}.query-tab button{min-height:44px}#newQueryTab{height:44px;width:44px;flex-basis:44px}#renameQueryTab{min-height:44px;font-size:11px;padding:4px 5px}
+ .editor .actions{padding:6px;gap:5px}.editor .actions button,.editor-tools button{min-height:44px}.editor .actions #run{flex:1 1 auto}.editor .actions #transaction{flex-basis:100%;margin:0}
+ .editor-tools{padding:6px;gap:5px}.dialect-bar{flex:1 1 100%;margin-left:0;justify-content:flex-start;flex-wrap:wrap}.dialect-bar select{min-height:44px;font-size:13px}.dialect-bar a{padding:8px 4px}
+ .editor-tools #draftStatus{flex-basis:100%}.settings-body{padding:12px}.settings-heading{padding:12px}.settings-health button{min-height:44px}
+}
+@media(max-width:360px){.modebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#settingsDialog{display:none!important}}
+/* Install is a utility, not a second banner; all resource actions stay together. */
+.student-guide-actions .install-utility{display:inline-flex;align-items:center;padding:0;gap:0;background:transparent!important;border:0!important;min-width:0}
+.student-guide-actions .install-utility[hidden]{display:none!important}
+.student-guide-actions .install-utility #installDevice{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.student-guide-actions .install-utility #installApp{min-height:34px;font-size:12px;padding:5px 10px;white-space:nowrap}
+#renameQueryTab{margin-left:0}
+@media(max-width:780px){.student-guide-actions .install-utility{flex:1 1 auto}.student-guide-actions .install-utility #installApp{width:100%;min-height:44px;font-size:11px;padding:5px 7px}.modebar{grid-template-columns:repeat(4,minmax(0,1fr))}.modebar button{font-size:11px;line-height:1.2}.editor .actions #transaction{flex-basis:auto}.editor-tools #draftStatus{flex-basis:auto}.query-tabbar{gap:5px}}
+@media(max-width:360px){.modebar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Theme changes must switch foreground/background together, not animate contrast. */
+button{transition:box-shadow .12s}
+@media(max-width:780px){
+ .student-guide-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .student-guide-actions:has(.install-utility:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .student-guide-actions .install-utility{width:100%;justify-content:stretch}
+ .student-guide-actions .install-utility #installApp{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important}
+ .student-guide-actions .resource-action{min-width:0;line-height:1.2;gap:3px!important}
+ .student-guide-actions .update-action{grid-column:1/-1}
+}
