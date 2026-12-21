@@ -540,3 +540,20 @@ button{transition:box-shadow .12s}
  .student-guide-actions .resource-action{min-width:0;line-height:1.2;gap:3px!important}
  .student-guide-actions .update-action{grid-column:1/-1}
 }
+
+/* v2.3.2 — equally sized tab controls, centered glyphs and no layout shift. */
+.query-tabbar{--tab-height:34px;align-items:center}
+.query-tab-track{align-items:center}
+#queryTabs{align-items:center}
+.query-tab{height:var(--tab-height);align-items:center;box-sizing:border-box;gap:0}
+.query-tab button{height:calc(var(--tab-height) - 2px);min-height:0;padding:0 10px;display:flex;align-items:center;justify-content:center;line-height:1.2;background:transparent}
+.query-tab .tab-close{width:26px;min-width:26px;font-size:15px;line-height:1;padding:0;display:grid;place-items:center}
+#newQueryTab{width:var(--tab-height);height:var(--tab-height);min-height:0;flex:0 0 var(--tab-height);display:grid;place-items:center;line-height:1;font-size:0;position:relative;padding:0}
+#newQueryTab::before,#newQueryTab::after{content:"";position:absolute;background:currentColor;border-radius:1px;width:13px;height:2px;left:50%;top:50%;transform:translate(-50%,-50%)}
+#newQueryTab::after{transform:translate(-50%,-50%) rotate(90deg)}
+#renameQueryTab{min-height:var(--tab-height);height:var(--tab-height);line-height:1.2;display:flex;align-items:center}
+.conversion-status{display:flex;align-items:center;gap:9px;padding:7px 12px;background:var(--section-teal);border-bottom:1px solid var(--border);font-size:12px;color:var(--ink);overflow-wrap:anywhere}
+.conversion-status[hidden],#conversionUndo[hidden]{display:none!important}
+#conversionMessage{flex:1;min-width:0}
+#conversionUndo{flex-shrink:0;color:var(--blue);background:var(--paper);border-color:var(--border);font-size:12px}
+@media(max-width:780px){.query-tabbar{--tab-height:44px}.query-tab button{min-height:0}.query-tab .tab-close{width:32px;min-width:32px}#conversionUndo{min-height:44px}.conversion-status{flex-wrap:wrap}}
