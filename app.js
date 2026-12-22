@@ -4,7 +4,7 @@ let state=null,busy=false,lastResult=null,active=null;const examples=[['All stud
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
 function readStorage(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
 function writeStorage(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
-const dialectSelect=$('sqlDialect'),dialectHints={auto:'Native SQLite first; supported Oracle syntax is converted when needed.',sqlite:'Switching to SQLite converts supported Oracle syntax in the active editor, without running it.',oracle:'Convert supported Oracle syntax; unsupported features may fail.'};
+const dialectSelect=$('sqlDialect'),dialectHints={auto:'Native SQLite first; supported Oracle syntax is converted when needed.',sqlite:'Switching to SQLite converts supported Oracle syntax in the active editor, without running it.',oracle:'Switching to Oracle converts supported SQLite syntax in the active editor, without executing it.'};
 const savedDialect=readStorage('sqlclass-dialect-v1','auto');dialectSelect.value=Object.hasOwn(dialectHints,savedDialect)?savedDialect:'auto';
 function showDialect(){ $('sqlDialectHint').textContent=dialectHints[dialectSelect.value];writeStorage('sqlclass-dialect-v1',dialectSelect.value); }
 let currentDialect=dialectSelect.value,conversion=null,conversionRequest=0;
@@ -18,20 +18,20 @@ $('query').addEventListener('input',()=>renderConversionUndo());
 conversionUndo.onclick=()=>{if(!conversionMatches())return;const old=conversion;conversion=null;if(applyEditorSQL(old.original)){dialectSelect.value=old.dialect;currentDialect=old.dialect;showDialect();conversionNotice('Original SQL restored. Nothing executed.');}};
 dialectSelect.addEventListener('change',async()=>{
  const chosen=dialectSelect.value,previous=currentDialect,request=++conversionRequest;
- if(chosen!=='sqlite'){currentDialect=chosen;showDialect();return;}
+ if(chosen==='auto'){currentDialect=chosen;showDialect();return;}
  const editor=$('query'),original=editor.value,identity=activeIdentity(),workspaceId=state?.workspaceId;
  if(!original.trim()){currentDialect=chosen;showDialect();return;}
- if(busy||!state){dialectSelect.value=previous;conversionNotice('Wait for the current action to finish, then select SQLite again.');return;}
+ if(busy||!state){dialectSelect.value=previous;conversionNotice('Wait for the current action to finish, then select the desired dialect again.');return;}
  dialectSelect.disabled=true;$('run').disabled=true;
- conversionNotice('Checking SQL for Oracle syntax…');
+ conversionNotice('Checking SQL for dialect conversion…');
  try{
-  const result=await api('preview-sqlite',{sql:original,from:previous==='oracle'?'oracle':'auto'});
-  if(request!==conversionRequest||identity!==activeIdentity()||editor.value!==original||state?.workspaceId!==workspaceId){dialectSelect.value=previous;conversionNotice('Editor or database changed. Select SQLite again to convert the current query.');return;}
+  const result=await api('preview-dialect',{sql:original,from:previous,to:chosen});
+  if(request!==conversionRequest||identity!==activeIdentity()||editor.value!==original||state?.workspaceId!==workspaceId){dialectSelect.value=previous;conversionNotice('Editor or database changed. Select the desired dialect again to convert the current query.');return;}
   if(result.count){
    if(!applyEditorSQL(result.sql))throw Error('Could not replace the active SQL draft.');
    conversion={identity,original,converted:result.sql,dialect:previous};
-   conversionNotice('Converted '+result.count+' statement(s) to SQLite. Not executed. '+result.notes.join(' '));
-  }else conversionNotice('No supported Oracle syntax changes detected. SQL unchanged; nothing executed.');
+   conversionNotice('Converted '+result.count+' statement(s) to '+(chosen==='oracle'?'Oracle':'SQLite')+'. Not executed. '+result.notes.join(' '));
+  }else conversionNotice('No supported dialect changes detected. SQL unchanged; nothing executed.');
   currentDialect=chosen;showDialect();
  }catch(error){dialectSelect.value=previous;conversionNotice(error.message+' Original SQL preserved.');}
  finally{dialectSelect.disabled=false;$('run').disabled=busy;}

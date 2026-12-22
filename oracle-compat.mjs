@@ -138,7 +138,7 @@ function expressions(t,notes,oracle,context){
  for(let i=0;i<t.length;i++){
   if(at(t,i,'DATE')&&t[i+1]?.kind==='string'){const d=isoDate(stringValue(t[i+1]),'YYYY-MM-DD');replace(t,i,i+2,lit(d));notes.add('ANSI date literal stored as ISO text.');continue}
   if(at(t,i,'FROM')&&at(t,i+1,'DUAL')&&(oracle||!context.hasObject?.('DUAL'))){replace(t,i+1,i+2,"(SELECT 'X' AS DUMMY)");notes.add('DUAL emulated as one row.');continue}
-  if(at(t,i,'SYSDATE')&&t[i-1]?.text!=='.'&&(oracle||!context.hasColumn?.('SYSDATE'))){replace(t,i,i+1,'CURRENT_TIMESTAMP');notes.add('SYSDATE uses SQLite UTC timestamp, not Oracle session/server time.');continue}
+  if((at(t,i,'SYSDATE')||at(t,i,'SYSTIMESTAMP'))&&t[i-1]?.text!=='.'&&(oracle||!context.hasColumn?.(upper(t[i])))){replace(t,i,i+1,'CURRENT_TIMESTAMP');notes.add('Oracle system date/time uses SQLite UTC timestamp text; time zone and precision differ.');continue}
   if(t[i+1]?.text!=='('||t[i-1]?.text==='.'||t[i].kind!=='word')continue;
   const k=upper(t[i]);
   if(k==='NVL'){t[i]=tok('IFNULL');notes.add('NVL uses SQLite IFNULL; implicit conversions follow SQLite.');continue}
@@ -150,6 +150,56 @@ function expressions(t,notes,oracle,context){
   if(['TO_CHAR','TO_NUMBER','DECODE','NVL2','ADD_MONTHS','MONTHS_BETWEEN','LISTAGG','REGEXP_LIKE'].includes(k))fail(k+' is not implemented in this release.');
  }
  return t;
+}
+// Bounded, literal row-limit conversion. Oracle 12c+ syntax only.
+function rowLimit(t,notes,to){
+ const ids=top(t),int=x=>x?.kind==='number'&&/^\d+$/.test(x.text)&&Number.isSafeInteger(Number(x.text));
+ if(to==='sqlite'){
+  const f=ids.find(i=>at(t,i,'FETCH')&&(at(t,i+1,'FIRST')||at(t,i+1,'NEXT')));
+  if(f==null)return t;
+  const o=ids.find(i=>i<f&&at(t,i,'OFFSET'));
+  if(!int(t[f+2])||!['ROW','ROWS'].includes(upper(t[f+3]))||!at(t,f+4,'ONLY')||f+5!==t.length||o!=null&&(!int(t[o+1])||!['ROW','ROWS'].includes(upper(t[o+2]))||o+3!==f))fail('Only literal FETCH FIRST/NEXT n ROWS ONLY with optional OFFSET is supported.');
+  const start=o??f,limit=t[f+2].text,offset=o==null?'':' OFFSET '+t[o+1].text;
+  notes.add('Oracle row limit converted to SQLite LIMIT/OFFSET. Use ORDER BY for deterministic rows.');
+  return t.slice(0,start).concat(tokenize('LIMIT '+limit+offset));
+ }
+ const l=ids.find(i=>at(t,i,'LIMIT'));if(l==null){if(has(t,'LIMIT'))fail('Nested LIMIT conversion is not supported.');return t;}
+ const rest=t.slice(l+1);let n,offset;
+ if(rest.length===1&&int(rest[0]))n=rest[0].text;
+ else if(rest.length===3&&int(rest[0])&&int(rest[2])){if(at(rest,1,'OFFSET')){n=rest[0].text;offset=rest[2].text}else if(rest[1].text===','){offset=rest[0].text;n=rest[2].text}}
+ if(n==null||!at(t,0,'SELECT'))fail('Only a literal non-negative SELECT LIMIT with optional OFFSET can be converted.');
+ notes.add('SQLite LIMIT/OFFSET converted to Oracle 12c+ FETCH syntax. Use ORDER BY for deterministic rows.');
+ return t.slice(0,l).concat(tokenize((offset==null?'':'OFFSET '+offset+' ROWS ')+'FETCH '+(offset==null?'FIRST':'NEXT')+' '+n+' ROWS ONLY'));
+}
+export function planOracle(original){
+ const native={kind:'native',sql:original,notes:[]};let t=tokenize(original);if(t.at(-1)?.text===';')t.pop();if(!t.length)return native;
+ const notes=new Set(),first=upper(t[0]);
+ if(['PRAGMA','ATTACH','DETACH','VACUUM','REINDEX','ANALYZE'].includes(first)||has(t,'AUTOINCREMENT')||has(t,'WITHOUT')&&has(t,'ROWID'))fail('This SQLite-specific operation has no automatic Oracle equivalent.');
+ if(first==='CREATE'&&at(t,1,'TABLE')){
+  const i=top(t).find(j=>t[j].text==='(');
+  if(i!=null){const end=close(t,i),parts=split(t.slice(i+1,end)),mapped=parts.map(p=>{
+   if(!ident(p[0])||['CONSTRAINT','PRIMARY','FOREIGN','UNIQUE','CHECK'].includes(upper(p[0])))return p;
+   const tp=typePart(p.slice(1));if(!tp)return p;
+   if(tp.type==='TEXT'){notes.add('TEXT mapped to VARCHAR2(4000) for classroom examples; Oracle size limits differ.');return [p[0],...tokenize('VARCHAR2(4000)'),...p.slice(1+tp.end)];}
+   if(tp.type==='VARCHAR'&&tp.end>1){notes.add('VARCHAR mapped to Oracle VARCHAR2.');return [p[0],tok('VARCHAR2'),...p.slice(2)];}
+   return p;
+  });t=t.slice(0,i+1).concat(tokenize(mapped.map(sql).join(', ')),t.slice(end));}
+ }
+ if(first==='SELECT'||first==='WITH'||['INSERT','UPDATE','DELETE'].includes(first)||first==='CREATE'&&at(t,1,'VIEW')){
+  for(let i=0;i<t.length;i++){
+   if(at(t,i,'IFNULL')&&t[i+1]?.text==='('&&t[i-1]?.text!=='.'){const end=close(t,i+1);if(split(t.slice(i+2,end)).length!==2)fail('IFNULL requires two arguments.');t[i]=tok('NVL');notes.add('IFNULL converted to Oracle NVL; Oracle implicit type conversion can differ.');}
+   if(t[i].kind==='word'&&['SQLITE_VERSION','SQLITE_SOURCE_ID','LAST_INSERT_ROWID','STRFTIME','JULIANDAY','UNIXEPOCH','GROUP_CONCAT'].includes(upper(t[i]))&&t[i+1]?.text==='(')fail(upper(t[i])+' has no automatic Oracle mapping in this release.');
+  }
+ }
+ for(let i=t.length-4;i>=0;i--)if((at(t,i,'FROM')||at(t,i,'JOIN'))&&ident(t[i+1])&&at(t,i+2,'AS')&&ident(t[i+3])){t.splice(i+2,1);notes.add('Oracle table aliases omit AS.');}
+ const ex=top(t).filter(i=>at(t,i,'EXCEPT')&&at(t,i+1,'SELECT'));
+ if(ex.length){if(ex.length!==1||top(t).some(i=>['UNION','INTERSECT','MINUS'].includes(upper(t[i]))))fail('Mixed set operators require explicit subqueries.');t[ex[0]]=tok('MINUS');notes.add('SQLite EXCEPT converted to Oracle MINUS.');}
+ t=rowLimit(t,notes,'oracle');
+ if(first==='SELECT'&&!top(t).some(i=>['FROM','UNION','EXCEPT','MINUS','INTERSECT'].includes(upper(t[i])))){
+  const atIndex=top(t).find(i=>['WHERE','GROUP','HAVING','ORDER','FETCH','OFFSET'].includes(upper(t[i])))??t.length;
+  t=t.slice(0,atIndex).concat(tokenize('FROM DUAL'),t.slice(atIndex));notes.add('FROM DUAL added for Oracle versions requiring a source table.');
+ }
+ return notes.size?{kind:'translated',sql:sql(t)+';',notes:[...notes]}:native;
 }
 export function planSql(original,{dialect='auto',...context}={}){
  if(!DIALECTS.includes(dialect))fail('Unknown dialect.');
@@ -190,6 +240,7 @@ export function planSql(original,{dialect='auto',...context}={}){
  else if(first==='CREATE'&&at(t,1,'VIEW')){const as=top(t).find(i=>at(t,i,'AS'));if(as!=null)t=t.slice(0,as+1).concat(expressions(t.slice(as+1),notes,oracle,context));}
  const minus=top(t).filter(i=>at(t,i,'MINUS')&&at(t,i+1,'SELECT'));
  if(minus.length){if(minus.length!==1||top(t).some(i=>['UNION','INTERSECT','EXCEPT'].includes(upper(t[i]))))fail('Mixed set operators require explicit subqueries.');t[minus[0]]=tok('EXCEPT');notes.add('Oracle MINUS converted to EXCEPT.')}
+ t=rowLimit(t,notes,'sqlite');
  if(oracle&&t.some(x=>word(x,'ROWNUM')||word(x,'CONNECT_BY_ROOT')||word(x,'PRIOR')))fail('ROWNUM and hierarchical queries are not yet supported.');
  return notes.size?finish():native;
 }
@@ -218,7 +269,7 @@ export function applyPlan(db,plan,{inTransaction=false}={}){
  if(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE type IN ('view','trigger')"))fail('Rebuild is blocked when views or triggers exist; use a separate practice database.');
  const cols=db.selectArrays('PRAGMA table_xinfo('+id+')');if(cols.some(c=>c[6]!==0||['rowid','_rowid_','oid'].includes(c[1].toLowerCase())))fail('Generated columns and explicit rowid shadowing require manual migration.');
  const indexes=db.selectArrays("SELECT sql FROM sqlite_schema WHERE type='index' AND tbl_name=? COLLATE NOCASE AND sql IS NOT NULL",[name]).map(r=>r[0]);
- let parts=split(t.slice(start+1,-1)),d=plan.detail.slice(),action=plan.action;
+ let parts=split(t.slice(start+1,-1)),d=plan.detail.slice(),action=plan.action,dependentCommands=[];
  if(d.some(x=>x.text===';'))fail('Only one schema operation is allowed.');
  const isConstraint=p=>['CONSTRAINT','PRIMARY','FOREIGN','CHECK','UNIQUE'].includes(upper(p[0]));
  if(action==='MODIFY'){
@@ -237,7 +288,37 @@ export function applyPlan(db,plan,{inTransaction=false}={}){
   let idx=-1;
   if(at(d,0,'CONSTRAINT')&&d.length===2&&ident(d[1]))idx=parts.findIndex(p=>at(p,0,'CONSTRAINT')&&ident(p[1])&&eq(unquote(p[1]),unquote(d[1])));
   else if(at(d,0,'PRIMARY')&&at(d,1,'KEY')&&(d.length===2||d.length===3&&at(d,2,'CASCADE'))){
-   if(at(d,2,'CASCADE'))for(const row of db.selectArrays("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'"))if(db.selectArrays('PRAGMA foreign_key_list('+qid(row[0])+')').some(x=>eq(x[2],name)))fail('DROP PRIMARY KEY CASCADE affecting foreign keys is not supported.');
+   if(at(d,2,'CASCADE')){
+    const pk=cols.filter(c=>c[5]).sort((a,b)=>a[5]-b[5]).map(c=>c[1]);
+    let serial=0;
+    for(const [child,definition] of db.selectArrays("SELECT name,sql FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'")){
+     const childId=qid(child),fks=db.selectArrays('PRAGMA foreign_key_list('+childId+')').filter(x=>eq(x[2],name));
+     const groups=[...new Set(fks.map(x=>x[0]))].map(k=>fks.filter(x=>x[0]===k).sort((a,b)=>a[1]-b[1])).filter(g=>g.length===pk.length&&g.every((x,i)=>x[4]==null||eq(x[4],pk[i])));
+     if(!groups.length)continue;
+     if(eq(child,name))fail('Self-referencing foreign keys need manual migration for DROP PRIMARY KEY CASCADE.');
+     const ct=tokenize(definition),ci=top(ct).find(i=>ct[i].text==='('),cc=db.selectArrays('PRAGMA table_xinfo('+childId+')');
+     if(ci==null||!at(ct,0,'CREATE')||!at(ct,1,'TABLE')||close(ct,ci)!==ct.length-1||has(ct,'AUTOINCREMENT')||cc.some(c=>c[6]!==0||['rowid','_rowid_','oid'].includes(c[1].toLowerCase())))fail('Complex dependent foreign keys need manual migration.');
+     let removed=0;
+     const cp=split(ct.slice(ci+1,-1)).flatMap(p=>{
+      const j=top(p).find(i=>at(p,i,'REFERENCES')&&ident(p[i+1])&&eq(unquote(p[i+1]),name));if(j==null)return [p];
+      let end=j+2,ref=pk;
+      if(p[end]?.text==='('){const k=close(p,end);ref=split(p.slice(end+1,k)).map(x=>x.length===1&&ident(x[0])?unquote(x[0]):'');end=k+1;}
+      if(ref.length!==pk.length||!ref.every((x,i)=>eq(x,pk[i])))return [p];
+      if(end!==p.length)fail('Complex dependent foreign keys need manual migration.');
+      removed++;
+      if(isConstraint(p))return [];
+      const cut=at(p,j-2,'CONSTRAINT')?j-2:j;
+      if(cut<2)fail('Complex dependent foreign keys need manual migration.');
+      return [p.slice(0,cut)];
+     });
+     if(removed!==groups.length)fail('Dependent foreign keys could not be matched safely.');
+     let temp='__sc_oracle_cascade_'+serial++;while(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name=? COLLATE NOCASE",[temp]))temp+='_';
+     const target=qid(temp),ccpk=cc.filter(c=>c[5]),alias=ccpk.length===1&&String(ccpk[0][2]).toUpperCase()==='INTEGER'&&!db.selectArrays('PRAGMA index_list('+childId+')').some(x=>x[3]==='pk');
+     const list=(alias?'':'rowid, ')+cc.map(c=>qid(c[1])).join(', ');
+     const ix=db.selectArrays("SELECT sql FROM sqlite_schema WHERE type='index' AND tbl_name=? COLLATE NOCASE AND sql IS NOT NULL",[child]).map(r=>r[0]);
+     dependentCommands.push('CREATE TABLE '+target+' ('+cp.map(sql).join(', ')+')','INSERT INTO '+target+' ('+list+') SELECT '+list+' FROM '+childId,'DROP TABLE '+childId,'ALTER TABLE '+target+' RENAME TO '+childId,...ix);
+    }
+   }
    idx=parts.findIndex(p=>at(p,0,'PRIMARY')||at(p,0,'CONSTRAINT')&&at(p,2,'PRIMARY'));
    if(idx<0){const c=parts.findIndex(p=>!isConstraint(p)&&p.some((x,i)=>at(p,i,'PRIMARY')&&at(p,i+1,'KEY')));if(c>=0){const p=parts[c],j=p.findIndex((x,i)=>at(p,i,'PRIMARY')&&at(p,i+1,'KEY'));if(at(p,j-2,'CONSTRAINT')||['ASC','DESC','ON','AUTOINCREMENT'].includes(upper(p[j+2])))fail('Complex inline primary key requires manual migration.');p.splice(j,2);idx=-2}}
   }else fail('DROP supports named table constraints and simple primary keys.');
@@ -249,8 +330,8 @@ export function applyPlan(db,plan,{inTransaction=false}={}){
  // Include the hidden rowid for ordinary tables without an INTEGER PRIMARY KEY alias.
  const alias=cols.filter(c=>c[5]);const rowidAlias=alias.length===1&&String(alias[0][2]).toUpperCase()==='INTEGER'&&!db.selectArrays('PRAGMA index_list('+id+')').some(x=>x[3]==='pk');
  const newPK=parts.some(p=>!isConstraint(p)&&p.some((x,i)=>at(p,i,'PRIMARY')&&at(p,i+1,'KEY'))&&upper(p[1])==='INTEGER');
- const copyList=rowidAlias||newPK?columnList:'rowid, '+columnList;
- const commands=['CREATE TABLE '+target+' ('+parts.map(sql).join(', ')+')','INSERT INTO '+target+' ('+copyList+') SELECT '+copyList+' FROM '+id,'DROP TABLE '+id,'ALTER TABLE '+target+' RENAME TO '+id,...indexes];
+ const copyList=newPK||rowidAlias&&!(action==='DROP'&&at(d,0,'PRIMARY'))?columnList:'rowid, '+columnList;
+ const commands=[...dependentCommands,'CREATE TABLE '+target+' ('+parts.map(sql).join(', ')+')','INSERT INTO '+target+' ('+copyList+') SELECT '+copyList+' FROM '+id,'DROP TABLE '+id,'ALTER TABLE '+target+' RENAME TO '+id,...indexes];
  // SQLite's documented rebuild sequence disables enforcement outside the transaction,
  // then checks the entire database before commit and restores the original setting.
  const fk=Number(db.selectValue('PRAGMA foreign_keys'));
