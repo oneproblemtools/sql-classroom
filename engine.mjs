@@ -1,4 +1,4 @@
-import {planSql,planOracle,applyPlan,DIALECTS,tokenize} from './oracle-compat.mjs';
+import {planSql,planConversion,applyPlan,DIALECTS,tokenize} from './universal-compat.mjs';
 // SQLite WASM adapter. No network database, no SQL simulation.
 const MAX_ROWS=500, MAX_FILE=16*1024*1024, MAX_SQL=250000;
 const enc=new TextEncoder();
@@ -18,12 +18,12 @@ export class Engine{
  state(){const catalog=this.store.catalog?.();return {workspaceId:catalog?.active||'legacy',libraryEpoch:catalog?.epoch||'initial',name:this.meta.name,version:this.c.sqlite3_libversion(),transaction:this.transaction(),objects:this.db.selectObjects("SELECT name,type,sql FROM sqlite_schema WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type,name").map((o,i)=>{let columns=[];if(i<200){try{columns=this.db.selectArrays('PRAGMA table_xinfo('+quoteId(o.name)+')').slice(0,256).filter(c=>c[6]!==1).map(c=>({name:c[1],type:c[2]}))}catch{}}return {...o,columns}}),canUndo:!!this.meta.snapshot,history:this.meta.history,dark:this.meta.dark};}
  previewDialect(source,{from='auto',to='sqlite'}={}){
   if(typeof source!=='string'||source.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');
-  if(!['auto','oracle','sqlite'].includes(from)||!['sqlite','oracle'].includes(to))throw Error('Invalid conversion dialect.');
+  if(!DIALECTS.includes(from)||to==='auto'||!DIALECTS.includes(to))throw Error('Invalid conversion dialect.');
   const objects=this.state().objects,ctx={dialect:from==='oracle'?'oracle':'auto',hasObject:n=>objects.some(o=>o.name.toUpperCase()===n.toUpperCase()),hasColumn:n=>objects.some(o=>o.columns.some(c=>c.name.toUpperCase()===n.toUpperCase()))};
   const parts=[],notes=new Set();let count=0,consumed=0;
   for(const stmt of statements(source,x=>this.c.sqlite3_complete(x))){
    consumed+=stmt.length;const tokens=tokenize(stmt);if(!tokens.length||tokens.every(t=>t.text===';')){parts.push(stmt);continue;}
-   const plan=to==='oracle'?planOracle(stmt):planSql(stmt,ctx);
+   const plan=planConversion(stmt,{...ctx,from,to});
    if(plan.kind==='native'){parts.push(stmt);continue;}
    if(tokens[0]?.text.toUpperCase()==='WITH'&&tokens.some(t=>t.kind==='word'&&['DUAL','SYSDATE'].includes(t.text.toUpperCase())))throw Error('CTE references to DUAL or SYSDATE can be ambiguous. Use Auto mode to run this statement or rewrite it manually.');
 

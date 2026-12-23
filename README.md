@@ -1,4 +1,4 @@
-# SQL Classroom by Ateliq v2.2.1
+# SQL Classroom by Ateliq v2.3.4 (development checkpoint)
 
 Learn, practice and master SQL for free. Open **https://oneproblemtools.github.io/sql-classroom/** in a supported browser. Wait for "Offline cache ready" before disconnecting. No account or database server required.
 
@@ -9,6 +9,10 @@ Learn, practice and master SQL for free. Open **https://oneproblemtools.github.i
 - macOS, Linux, Android and iPhone/iPad: use the installable web app where supported, or a normal browser tab. Installation menus vary by browser.
 - Practice SQL with fictional local databases; explore lessons, test and practice mode, projects, teacher assignments, diagrams, resources and progress. Export your work before clearing site data. The portable edition and browser edition have separate data.
 - Web release tested using Chromium and WebKit browser automation. Physical macOS, Linux, Android and iOS device installation is not independently certified.
+
+## Development checkpoint
+
+See [Universal Engine](UNIVERSAL_ENGINE.md) for the adapter API, verified support boundaries and update restart safeguards. This branch is not the published student release.
 
 ## Workspace appearance
 

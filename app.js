@@ -9,6 +9,7 @@ const savedDialect=readStorage('sqlclass-dialect-v1','auto');dialectSelect.value
 function showDialect(){ $('sqlDialectHint').textContent=dialectHints[dialectSelect.value];writeStorage('sqlclass-dialect-v1',dialectSelect.value); }
 let currentDialect=dialectSelect.value,conversion=null,conversionRequest=0;
 const conversionStatus=$('conversionStatus'),conversionUndo=$('conversionUndo'),conversionMessage=$('conversionMessage');
+window.sqlUpdateGate=()=>Boolean(state&&!busy&&!dialectSelect.disabled);
 function activeIdentity(){return window.sqlWorkspace?.activeIdentity();}
 function conversionMatches(){return conversion&&conversion.identity===activeIdentity()&&$('query').value===conversion.converted;}
 function renderConversionUndo(){conversionUndo.hidden=!conversionMatches();if(conversion&&!conversionMatches()){conversion=null;conversionStatus.hidden=true;}}

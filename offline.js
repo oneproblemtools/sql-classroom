@@ -2,18 +2,50 @@
 (()=>{
  const $=id=>document.getElementById(id),version=document.querySelector('meta[name="classroom-version"]').content;
  const status=$('offlineStatus'),detail=$('offlineDetail'),update=$('updateStatus'),storage=$('storageStatus');
- let registration=null,checking=false,checkingUpdate=false;
+ let registration=null,checking=false,checkingUpdate=false,restarting=false,restartWorker=null,activationTimer=null;
  function text(el,value){el.textContent=value}
  function workerMessage(worker,type){return new Promise((resolve,reject)=>{
-  const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();reject(Error('Offline verification unavailable.'))},15000);
-  channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();e.data?.error?reject(Error(e.data.error)):resolve(e.data)};
+  const channel=new MessageChannel();const timer=setTimeout(()=>{channel.port1.close();reject(Error('Offline verification unavailable.'))},type==='activate-update'?60000:45000);
+  channel.port1.onmessage=e=>{clearTimeout(timer);channel.port1.close();e.data?.error?reject(Object.assign(Error(e.data.error),{workerRejected:true})):resolve(e.data)};
   try{worker.postMessage({type},[channel.port2])}catch(e){clearTimeout(timer);channel.port1.close();reject(e)}
  })}
  function updateState(){
+  if(restarting)return;
   const waiting=registration?.waiting,installing=registration?.installing;
-  text(update,waiting?'Update ready. Save your work, close all SQL Classroom windows and reopen the app.':installing?'Downloading and verifying app update…':'No downloaded update waiting.');
+  text(update,waiting?'Update ready. Use Update & restart, or close all app windows and reopen.':installing?'Downloading and verifying app update…':'No downloaded update waiting.');
   $('updateReady').hidden=!waiting;
   $('updateAction').hidden=!waiting;
+ }
+ async function restartUpdate(){
+  if(restarting||!registration?.waiting)return;
+  const button=$('updateRestart'),message=$('updateReadyMessage');
+  if(!window.sqlUpdateGate?.()||!window.sqlWorkspace?.canSwitch?.()){
+   text(message,'Wait for current work to finish, and save or export any unsaved drafts before restarting.');return;
+  }
+  restarting=true;restartWorker=registration.waiting;button.disabled=true;
+  text(message,'Checking database, saved drafts and the downloaded update.');
+  let locked=false,activationRequested=false;
+  function abort(error){
+   clearTimeout(activationTimer);if(locked)window.sqlUpdateClient?.cancel();restarting=false;restartWorker=null;
+   button.disabled=false;updateState();text(message,error.message||String(error));
+  }
+  try{
+   if(!window.sqlUpdateClient)throw Error('Database not ready. Wait and retry.');
+   await window.sqlUpdateClient.begin();locked=true;
+   if(!window.sqlWorkspace.canSwitch())throw Error('Drafts could not be saved. Export them before restarting.');
+   if(registration.waiting!==restartWorker)throw Error('The available update changed. Please retry.');
+   const current=await workerMessage(restartWorker,navigator.onLine?'offline-repair':'offline-status');
+   if(current.missing?.length)throw Error('Downloaded update is incomplete. Reconnect and retry; current version remains unchanged.');
+   if(!window.sqlWorkspace.canSwitch())throw Error('Drafts could not be saved. Export them before restarting.');
+   activationRequested=true;
+   const result=await workerMessage(restartWorker,'activate-update');
+   if(!result.accepted)throw Error('Update activation was not accepted.');
+   text(message,'Update verified. Restarting.');
+   // Controller change can arrive before the reply. Only reload for the exact
+   // verified worker, never on an unrelated background activation.
+   if(navigator.serviceWorker.controller===restartWorker){location.reload();return;}
+   activationTimer=setTimeout(()=>{if(navigator.serviceWorker.controller===restartWorker){location.reload();}else text(message,'Activation pending. Close all app windows and reopen; database actions remain locked for safety.')},20000);
+  }catch(error){if(navigator.serviceWorker.controller===restartWorker){location.reload();return;}if(activationRequested&&!error.workerRejected){text(message,'Activation status uncertain. Close all app windows and reopen; database actions remain locked for safety.');return;}abort(error)}
  }
  async function verify(repair=false){
   if(checking)return;checking=true;$('verifyOffline').disabled=true;
@@ -48,13 +80,14 @@
  const settings=$('settingsDialog');let opener=null;
  function openSettings(from){opener=from;if(!settings.open)settings.showModal();storageInfo();updateState();if(from===$('updateAction'))$('updateReady').focus();}
  $('updateReady').tabIndex=-1;
+ $('updateRestart').onclick=restartUpdate;
  $('openSettings').onclick=()=>openSettings($('openSettings'));
  $('updateAction').onclick=()=>openSettings($('updateAction'));
  $('closeSettings').onclick=()=>settings.close();
  settings.addEventListener('close',()=>{(opener&&!opener.hidden?opener:$('openSettings')).focus();opener=null;});
  window.addEventListener('online',()=>{verify();checkUpdate()});window.addEventListener('offline',()=>verify());
  if(!('serviceWorker' in navigator)){text(status,'Offline cache unavailable');text(detail,'This browser does not support service workers.');$('checkUpdates').disabled=true;$('verifyOffline').disabled=true;return}
- navigator.serviceWorker.addEventListener('controllerchange',()=>verify());
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(restarting&&navigator.serviceWorker.controller===restartWorker){clearTimeout(activationTimer);location.reload();return;}verify()});
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   registration=reg;updateState();
   function observe(w){if(!w)return;w.addEventListener('statechange',()=>{updateState();if(w.state==='activated')verify();if(w.state==='redundant'&&!reg.waiting){text(update,'Update could not be verified. The previous version is unchanged.');if(!reg.active){text(status,'Offline cache unavailable');text(detail,'App files could not be verified. Reconnect and reopen.')}}})}
