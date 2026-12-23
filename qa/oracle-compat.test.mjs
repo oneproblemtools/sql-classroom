@@ -49,7 +49,7 @@ test('rebuild blocked with views',()=>assert.match(bad('ALTER TABLE demo MODIFY 
 test('DDL unsupported no simulation',()=>{for(const s of ['GRANT SELECT ON EMP TO PUPIL;','REVOKE SELECT ON EMP FROM PUPIL;','CREATE SCHEMA SCHOOL;','CREATE SEQUENCE n;'])assert.match(bad(s),/Oracle compatibility/);});
 test('existing authorizer still blocks attach and extension',()=>{assert.match(bad("ATTACH DATABASE 'x' AS x;"),/authoriz/);assert.match(bad("SELECT load_extension('x');"),/authoriz|function/);});
 test('multi-statement stops at rejection; preceding result succeeds',()=>{const r=run('SELECT 1; GRANT SELECT ON EMP TO PUPIL; SELECT 2;');assert.equal(r.results.length,1);assert.ok(r.error)});
-test('all 35 existing textbook catalog examples unchanged',()=>{for(const item of book.examples){const demo=make();try{demo.db.exec('BEGIN;'+book.setup+'COMMIT;');const r=demo.execute(item.solution);assert.equal(r.error,null,item.id+': '+JSON.stringify(r.error));}finally{demo.db.close()}}});
+test('all runnable textbook catalog examples',()=>{for(const item of book.examples){const demo=make();try{demo.db.exec('BEGIN;'+book.setup+'COMMIT;');const r=demo.execute(item.solution);assert.equal(r.error,null,item.id+': '+JSON.stringify(r.error));}finally{demo.db.close()}}});
 const saved=[];e.store.write=async r=>saved.push(r);
 const response=await e.request('run',{sql:'SELECT NVL(NULL,42) FROM DUAL;'});
 assert.equal(response.error,null);assert.deepEqual(response.results[0].rows,[[42]]);assert.equal(response.results[0].compatibility.kind,'translated');assert.equal(response.state.history[0],'SELECT NVL(NULL,42) FROM DUAL;');assert.ok(saved.length===1&&saved[0].bytes.length>0);pass++;console.log('PASS real run request preserves original history and persists database');

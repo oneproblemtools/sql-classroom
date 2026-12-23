@@ -1,4 +1,4 @@
-import {planSql,planConversion,applyPlan,DIALECTS,tokenize} from './universal-compat.mjs';
+import {planSql,planConversion,applyPlan,DIALECTS,tokenize,mysqlClues,validateMySQLLexical} from './universal-compat.mjs';
 import {registerOracleFunctions} from './oracle-functions.mjs';
 // SQLite WASM adapter. No network database, no SQL simulation.
 const MAX_ROWS=500, MAX_FILE=16*1024*1024, MAX_SQL=250000;
@@ -20,6 +20,7 @@ export class Engine{
  previewDialect(source,{from='auto',to='sqlite'}={}){
   if(typeof source!=='string'||source.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');
   if(!DIALECTS.includes(from)||to==='auto'||!DIALECTS.includes(to))throw Error('Invalid conversion dialect.');
+  if(from==='mysql')validateMySQLLexical(source);
   const objects=this.state().objects,ctx={dialect:from==='oracle'?'oracle':'auto',hasObject:n=>objects.some(o=>o.name.toUpperCase()===n.toUpperCase()),hasColumn:n=>objects.some(o=>o.columns.some(c=>c.name.toUpperCase()===n.toUpperCase()))};
   const parts=[],notes=new Set();let count=0,consumed=0;
   for(const stmt of statements(source,x=>this.c.sqlite3_complete(x))){
@@ -29,7 +30,7 @@ export class Engine{
    if(tokens[0]?.text.toUpperCase()==='WITH'&&tokens.some(t=>t.kind==='word'&&['DUAL','SYSDATE'].includes(t.text.toUpperCase())))throw Error('CTE references to DUAL or SYSDATE can be ambiguous. Use Auto mode to run this statement or rewrite it manually.');
 
    if(plan.kind==='emulated-function')throw Error('This statement uses local Oracle functions rather than portable SQLite SQL. Run in Oracle compatibility mode.');
-   if(plan.kind!=='translated')throw Error('This statement needs Oracle compatibility execution with database safeguards. Editor conversion was cancelled; original SQL is unchanged.');
+   if(plan.kind!=='translated')throw Error('This statement needs guarded compatibility execution with database safeguards. Editor conversion was cancelled; original SQL is unchanged.');
    // Retain surrounding comments/whitespace. Refuse rewriting comments embedded in a changed statement.
    const first=tokens[0],last=tokens.at(-1);
    for(let i=1;i<tokens.length;i++)if(stmt.slice(tokens[i-1].end,tokens[i].start).trim())throw Error('A converted statement contains an inline SQL comment. Move the comment above the statement and retry. Original SQL is unchanged.');
@@ -40,21 +41,21 @@ export class Engine{
   return {sql:count?result:source,count,notes:[...notes]};
  }
  previewSQLite(source,opts={}){return this.previewDialect(source,{...opts,to:'sqlite'});}
- execute(sql,{dialect='sqlite'}={}){if(!DIALECTS.includes(dialect))throw Error('Unknown SQL dialect.');if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);let plan=null;
+ execute(sql,{dialect='sqlite'}={}){if(!DIALECTS.includes(dialect))throw Error('Unknown SQL dialect.');if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;if(dialect==='mysql'){try{validateMySQLLexical(sql)}catch(e){return {results,error:{message:e.message,sql},ms:0}}}this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);let plan=null;
  if(dialect==='auto'){
  const ctx={dialect,hasObject:n=>!!this.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name=? COLLATE NOCASE",[n]),hasColumn:n=>this.state().objects.some(o=>o.columns.some(c=>c.name.toUpperCase()===n.toUpperCase()))};
  const head=tokenize(stmt).slice(0,5).map(t=>t.kind==='word'?t.text.toUpperCase():t.text);
  // Explicit Oracle DDL must be routed before prepare: newer SQLite can accept
  // DROP CONSTRAINT at prepare time but reject this constraint at execution time.
- if(head[0]==='ALTER'&&head[1]==='TABLE'&&['ADD','DROP','MODIFY'].includes(head[3])||head[0]==='CREATE'&&head[1]==='OR'&&head[2]==='REPLACE'||head[0]==='TRUNCATE'||head[0]==='CREATE'&&head[1]==='VIEW'){
+ if(mysqlClues(tokenize(stmt))||head[0]==='ALTER'&&head[1]==='TABLE'&&['ADD','DROP','MODIFY'].includes(head[3])||head[0]==='CREATE'&&head[1]==='OR'&&head[2]==='REPLACE'||head[0]==='TRUNCATE'||head[0]==='CREATE'&&head[1]==='VIEW'){
   const candidate=planSql(stmt,ctx);if(candidate.kind!=='native')plan=candidate;
  }
  if(!plan){try{p=this.db.prepare(stmt)}catch(nativeError){plan=planSql(stmt,ctx);if(plan.kind==='native')throw nativeError;}}
  }
- else if(dialect==='oracle')plan=planSql(stmt,{dialect});
- if(plan&&['rebuild','replace-view','truncate','merge'].includes(plan.kind)){const applied=applyPlan(this.db,plan,{inTransaction:this.transaction()});results.push({sql:stmt.trim(),changes:applied.changes,compatibility:{kind:plan.kind,notes:plan.notes,executedSql:applied.executedSql}});continue}
+ else if(dialect!=='sqlite')plan=planSql(stmt,{dialect});
+ if(plan&&['rebuild','replace-view','truncate','merge'].includes(plan.kind)){const applied=applyPlan(this.db,plan,{inTransaction:this.transaction()});results.push({sql:stmt.trim(),changes:applied.changes,compatibility:{kind:plan.kind,dialect:plan.dialect||'oracle',notes:plan.notes,executedSql:applied.executedSql}});continue}
  if(!p)p=this.db.prepare(plan?.sql||stmt);
- const compatibility=plan&&plan.kind!=='native'?{kind:plan.kind,notes:plan.notes,executedSql:plan.sql}:undefined;
+ const compatibility=plan&&plan.kind!=='native'?{kind:plan.kind,dialect:plan.dialect||'oracle',notes:plan.notes,executedSql:plan.sql}:undefined;
  const columns=p.columnCount?p.getColumnNames():null,rows=[];let truncated=false;while(p.step()){if(rows.length<MAX_ROWS)rows.push(p.get([]).map(cell));else truncated=true;}results.push(columns?{sql:stmt.trim(),columns,rows,truncated,...(compatibility?{compatibility}:{})}:{sql:stmt.trim(),changes:this.c.sqlite3_total_changes(this.db.pointer)-before,...(compatibility?{compatibility}:{})});}catch(e){error={message:e.message,sql:stmt.trim()};break;}finally{p?.finalize();}}}finally{this.c.sqlite3_progress_handler(this.db.pointer,0,0,0);}return {results,error,ms:Math.round((performance.now()-start)*10)/10};}
  visualize(queries){
   this.committed();

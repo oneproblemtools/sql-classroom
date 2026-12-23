@@ -3,23 +3,26 @@ const pw=require(process.env.PLAYWRIGHT_MODULE||'playwright'),root=path.resolve(
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm','.css':'text/css','.png':'image/png','.pdf':'application/pdf','.webmanifest':'application/manifest+json'};
 const server=http.createServer((q,r)=>{const p=path.resolve(root,new URL(q.url,'http://localhost').pathname.slice(1)||'index.html');if(!p.startsWith(root+path.sep))return r.writeHead(403).end();fs.readFile(p,(e,b)=>{if(e)return r.writeHead(404).end();r.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');r.end(b)})});
 let n=0;const pass=s=>{console.log('PASS '+s);n++};
-const ready=async p=>{await p.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('Ready. Your practice database'),null,{timeout:45000});await p.waitForFunction(()=>document.querySelector('#bookChoice').options.length===35)};
+const ready=async p=>{await p.waitForFunction(()=>document.querySelector('#notice')?.textContent.includes('Ready. Your practice database'),null,{timeout:45000});await p.waitForFunction(()=>document.querySelector('#bookChoice').options.length>35)};
 (async()=>{let browser,context;try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1:'+server.address().port+'/';
  const browserType=process.env.BROWSER||'chromium';browser=await pw[browserType].launch({headless:true,...(process.env.BROWSER_EXE?{executablePath:process.env.BROWSER_EXE}:{})});
  context=await browser.newContext({viewport:{width:1440,height:900}});const p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(url);await ready(p);
  await p.locator('#bookDetails summary').first().click();
- for(const item of book.examples){
+ assert.equal(await p.locator('#bookChoice').inputValue(),String(book.examples.find(e=>e.printedSql).id));
+ for(const item of [...book.examples,...book.references]){
   await p.locator('#bookChoice').selectOption(String(item.id));assert.equal(await p.locator('#bookSolutionPanel').isVisible(),false);
   await p.locator('#bookSolution').click();
-  assert.equal(await p.locator('#bookSolutionText').textContent(),item.oracleSolution);
+  assert.equal(await p.locator('#bookSolutionText').textContent(),item.printedSql||item.oracleSolution);
   assert.equal(await p.locator('#bookSolutionProvenance').textContent(),item.solutionProvenance);
   assert.equal(await p.locator('#bookSQLiteText').isVisible(),false);
   assert.equal(await p.locator('#bookSQLiteText').textContent(),item.solution);
+  if(item.printedSql&&item.printedSql!==item.oracleSolution)assert.equal(await p.locator('#bookRunnableText').textContent(),item.oracleSolution);if(item.kind==='reference')assert.ok(await p.locator('#bookRun').isDisabled());
   pass('Oracle display matches catalog, SQLite reference separate: '+item.id);
  }
  const select=async id=>p.locator('#bookChoice').selectOption(String(id));
+ await select(113);const printed=book.examples.find(e=>e.id===113);await p.locator('#bookAnswer').fill(printed.oracleSolution);await p.locator('#bookCheck').click();await p.waitForFunction(()=>document.querySelector('#bookFeedback').textContent.includes('Correct on both practice datasets.'));assert.equal(await p.locator('#bookSolutionText').textContent(),printed.printedSql);assert.equal(await p.locator('#bookRunnableText').textContent(),printed.oracleSolution);pass('Check answer keeps the printed typo separate from the runnable correction');
  await select(20);await p.locator('#bookSolution').click();assert.match(await p.locator('#bookSolutionText').textContent(),/\(\+\)/);
  await p.locator('#bookSQLiteDetails summary').click();assert.match(await p.locator('#bookSQLiteText').textContent(),/LEFT JOIN/);pass('legacy outer join visible; translated LEFT JOIN separately available');
  const state=await p.evaluate(()=>classroomRequest('state'));

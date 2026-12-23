@@ -64,13 +64,20 @@ jobs:
         run: |
           node qa/build-offline.cjs --check
           node qa/universal-compat.test.mjs
+          node qa/mysql-compat.test.mjs
           node qa/oracle-expanded.test.mjs
           node qa/oracle-compat.test.mjs
           node qa/oracle-turn2.test.mjs
           node qa/bidirectional.test.mjs
           node qa/editor-conversion.test.mjs
       - name: Verify Chapter 8 solution display and isolated run
+        env:
+          BROWSER: ${{ matrix.browser }}
         run: node qa/book-oracle-ui.test.cjs
+      - name: Verify MySQL conversion and offline mode
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/mysql-ui.test.cjs
       - name: Verify transaction-safe offline update restart
         if: matrix.browser == 'chromium'
         run: node qa/update-restart.test.cjs
