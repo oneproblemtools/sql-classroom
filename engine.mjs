@@ -1,4 +1,4 @@
-import {planSql,planConversion,applyPlan,DIALECTS,tokenize,mysqlClues,validateMySQLLexical,postgresClues,validatePostgresLexical} from './universal-compat.mjs';
+import {planSql,planConversion,applyPlan,DIALECTS,tokenize,mysqlClues,validateMySQLLexical,postgresClues,validatePostgresLexical,sqlserverClues,validateSqlServerLexical} from './universal-compat.mjs';
 import {registerOracleFunctions} from './oracle-functions.mjs';
 // SQLite WASM adapter. No network database, no SQL simulation.
 const MAX_ROWS=500, MAX_FILE=16*1024*1024, MAX_SQL=250000;
@@ -20,7 +20,7 @@ export class Engine{
  previewDialect(source,{from='auto',to='sqlite'}={}){
   if(typeof source!=='string'||source.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');
   if(!DIALECTS.includes(from)||to==='auto'||!DIALECTS.includes(to))throw Error('Invalid conversion dialect.');
-  if(from==='mysql')validateMySQLLexical(source);if(from==='postgresql'||from==='auto')validatePostgresLexical(source,{auto:from==='auto'});
+  if(from==='mysql')validateMySQLLexical(source);if(from==='postgresql'||from==='auto')validatePostgresLexical(source,{auto:from==='auto'});if(from==='sqlserver')validateSqlServerLexical(source);
   const objects=this.state().objects,ctx={dialect:from==='oracle'?'oracle':'auto',hasObject:n=>objects.some(o=>o.name.toUpperCase()===n.toUpperCase()),hasColumn:n=>objects.some(o=>o.columns.some(c=>c.name.toUpperCase()===n.toUpperCase()))};
   const parts=[],notes=new Set();let count=0,consumed=0;
   for(const stmt of statements(source,x=>this.c.sqlite3_complete(x))){
@@ -41,13 +41,13 @@ export class Engine{
   return {sql:count?result:source,count,notes:[...notes]};
  }
  previewSQLite(source,opts={}){return this.previewDialect(source,{...opts,to:'sqlite'});}
- execute(sql,{dialect='sqlite'}={}){if(!DIALECTS.includes(dialect))throw Error('Unknown SQL dialect.');if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;try{if(dialect==='mysql')validateMySQLLexical(sql);if(dialect==='postgresql'||dialect==='auto')validatePostgresLexical(sql,{auto:dialect==='auto'});}catch(e){return {results,error:{message:e.message,sql},ms:0}}this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);let plan=null;
+ execute(sql,{dialect='sqlite'}={}){if(!DIALECTS.includes(dialect))throw Error('Unknown SQL dialect.');if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;try{if(dialect==='mysql')validateMySQLLexical(sql);if(dialect==='postgresql'||dialect==='auto')validatePostgresLexical(sql,{auto:dialect==='auto'});if(dialect==='sqlserver')validateSqlServerLexical(sql);}catch(e){return {results,error:{message:e.message,sql},ms:0}}this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);let plan=null;
  if(dialect==='auto'){
  const ctx={dialect,hasObject:n=>!!this.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name=? COLLATE NOCASE",[n]),hasColumn:n=>this.state().objects.some(o=>o.columns.some(c=>c.name.toUpperCase()===n.toUpperCase()))};
  const head=tokenize(stmt).slice(0,5).map(t=>t.kind==='word'?t.text.toUpperCase():t.text);
  // Explicit Oracle DDL must be routed before prepare: newer SQLite can accept
  // DROP CONSTRAINT at prepare time but reject this constraint at execution time.
- if(postgresClues(tokenize(stmt))||mysqlClues(tokenize(stmt))||head[0]==='ALTER'&&head[1]==='TABLE'&&['ADD','DROP','MODIFY'].includes(head[3])||head[0]==='CREATE'&&head[1]==='OR'&&head[2]==='REPLACE'||head[0]==='TRUNCATE'||head[0]==='CREATE'&&head[1]==='VIEW'){
+ if(sqlserverClues(tokenize(stmt))||postgresClues(tokenize(stmt))||mysqlClues(tokenize(stmt))||head[0]==='ALTER'&&head[1]==='TABLE'&&['ADD','DROP','MODIFY'].includes(head[3])||head[0]==='CREATE'&&head[1]==='OR'&&head[2]==='REPLACE'||head[0]==='TRUNCATE'||head[0]==='CREATE'&&head[1]==='VIEW'){
   const candidate=planSql(stmt,ctx);if(candidate.kind!=='native')plan=candidate;
  }
  if(!plan){try{p=this.db.prepare(stmt)}catch(nativeError){plan=planSql(stmt,ctx);if(plan.kind==='native')throw nativeError;}}
