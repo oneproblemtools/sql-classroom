@@ -65,6 +65,7 @@ jobs:
           node qa/build-offline.cjs --check
           node qa/universal-compat.test.mjs
           node qa/mysql-compat.test.mjs
+          node qa/postgresql-compat.test.mjs
           node qa/oracle-expanded.test.mjs
           node qa/oracle-compat.test.mjs
           node qa/oracle-turn2.test.mjs
@@ -78,6 +79,10 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: node qa/mysql-ui.test.cjs
+      - name: Verify PostgreSQL conversion and offline mode
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/postgresql-ui.test.cjs
       - name: Verify transaction-safe offline update restart
         if: matrix.browser == 'chromium'
         run: node qa/update-restart.test.cjs
