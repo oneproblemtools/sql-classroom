@@ -3,6 +3,7 @@
 import {tokenize,planSql as oracleToSQLite,planOracle as sqliteToOracle,applyPlan as applyOraclePlan} from './oracle-compat.mjs';
 import {mysqlToSQLite,sqliteToMySQL,mysqlClues,validateMySQLLexical} from './mysql-compat.mjs';
 import {postgresToSQLite,sqliteToPostgres,postgresClues,validatePostgresLexical} from './postgresql-compat.mjs';
+import {crossConvert} from './cross-dialect.mjs';
 import {sqlServerToSQLite,sqliteToSqlServer,sqlserverClues,validateSqlServerLexical} from './sqlserver-compat.mjs';
 export {tokenize,mysqlClues,validateMySQLLexical,postgresClues,validatePostgresLexical,sqlserverClues,validateSqlServerLexical};
 export const DIALECT_CATALOG=Object.freeze([
@@ -65,17 +66,15 @@ export function planSql(original,{dialect='auto',...context}={}){
 }
 export function planOracle(original){return adapter('oracle').fromSQLite(original)}
 export function applyPlan(db,plan,context){return adapter('oracle').apply(db,plan,context)}
-// The editor uses the same adapter boundary. Guarded execution plans are not
-// flattened to SQL text. Future dialect pairs can compose through SQLite only
-// after equivalence and loss-of-semantics checks have been added.
-export function planConversion(original,{from='auto',to='sqlite',...context}={}){
+// Conversion never executes; external pairs use a bounded portability gate.
+export function planConversion(original,{from='auto',to='sqlite',strict=false,...context}={}){
  if(from!=='auto')adapter(from);
  const target=adapter(to);
- if(from===to)return native(original);
- if(to==='sqlite')return planSql(original,{dialect:from,...context});
- if(from==='auto'&&to==='mysql'){const info=analyzeStatement(original);if(mysqlClues(info.tokens)){if(info.candidates.some(x=>x.dialect!=='mysql'&&!(x.dialect==='oracle'&&x.evidence.every(v=>v==='FROM'))))throw new DialectError('Mixed dialect clues. Select the source dialect explicitly.');mysqlToSQLite(original);return native(original);}if(info.candidates.some(x=>!['sqlite','mysql'].includes(x.dialect)))throw new DialectError('Direct conversion from this dialect to MySQL is not verified.');}
- if(from==='auto'&&to==='postgresql'){const info=analyzeStatement(original);if(postgresClues(info.tokens)){if(info.candidates.some(x=>x.dialect!=='postgresql'))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');postgresToSQLite(original);return native(original);}if(info.candidates.some(x=>!['sqlite','postgresql'].includes(x.dialect)))throw new DialectError('Direct conversion from this dialect to PostgreSQL is not verified.');}
- if(from==='auto'&&to==='sqlserver'){const info=analyzeStatement(original);if(sqlserverClues(info.tokens)){if(info.candidates.some(x=>x.dialect!=='sqlserver'))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');sqlServerToSQLite(original);return native(original);}if(info.candidates.some(x=>!['sqlite','sqlserver'].includes(x.dialect)))throw new DialectError('Direct conversion from this dialect to SQL Server is not verified.');}
- if(from==='sqlite'||from==='auto')return target.fromSQLite(original,context);
- throw new DialectError('This dialect pair has not been verified.');
+ if(from==='auto'&&(to!=='sqlite'||strict)){
+  const info=analyzeStatement(original);if(info.confidence==='ambiguous')throw new DialectError('Mixed dialect clues. Select the source dialect explicitly.');
+  if(info.dialect!=='unknown')from=info.dialect;else if(strict)throw new DialectError('Source dialect is uncertain. Select the source explicitly.');else from='sqlite';
+ }
+ if(from===to)return {...native(original),report:{from,to,level:'native',route:[from]}};
+ if(from==='auto'||!strict&&(from==='sqlite'||to==='sqlite')){const p=to==='sqlite'?planSql(original,{dialect:from,...context}):target.fromSQLite(original,context);return {...p,report:{from,to,level:p.kind==='native'?'native':p.kind==='translated'?'partial':compatibilityLevel(p),route:[from,to]}};}
+ return crossConvert(original,{from,to,source:adapter(from),target,context});
 }

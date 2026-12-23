@@ -9,13 +9,13 @@ This branch starts from SQL Classroom v2.3.3. The local SQLite WASM database, ex
 - The standalone planner is pure JavaScript (ES modules). No cloud service or dependency is required.
 - SQLite, Oracle, MySQL, PostgreSQL and SQL Server adapters are enabled for their documented subsets. Unsupported forms fail closed. Advisory detection is not a full parser or a claim of semantic equivalence.
 - Native/translated/emulated classifications distinguish plans. Partial, educational and unsupported statuses are reserved for later adapters.
-- Bidirectional conversion between SQLite and each external dialect covers documented subsets. Direct external-dialect-to-external-dialect conversion is pending. Guarded operations cannot be reduced to unsafe editor text.
+- Bidirectional conversion between SQLite and each external dialect covers documented subsets. Direct external-dialect conversion now supports a deliberately bounded subset; see Turn 6. Guarded operations cannot be reduced to unsafe editor text.
 
 ## Update and restart
 The settings restart action is shown only while a verified update is waiting. New-version cache verification, persisted drafts, live transaction state, pending worker calls, and other scoped app windows must pass before activation. The existing v2.3.3 page must be closed/reopened once to obtain this improved updater. Do not clear browser site storage.
 
 ## Next batches
-Cross-dialect converter; SDK and procedural emulation; final consolidated regression/release. Any non-equivalent features must have explicit limitations, not fabricated success.
+SDK and procedural emulation; final consolidated regression/release. Any non-equivalent features must have explicit limitations, not fabricated success.
 
 Run node qa/build-offline.cjs after modifying application assets. The dedicated universal and restart QA supplement existing Oracle regression tests.
 
@@ -43,3 +43,9 @@ Run node qa/build-offline.cjs after modifying application assets. The dedicated 
 
 - SQL Server / T-SQL adapter for selected TOP (literal count), OFFSET/FETCH, square-bracket identifiers, dbo qualifier, Unicode literals, common local data types, ordinary DQL/DML/DDL, integer IDENTITY(1,1) primary keys, local transactions and named savepoints, common string/date/conversion functions, ordered STRING_AGG, selected OUTPUT (INSERTED for INSERT/UPDATE, DELETED for DELETE), and guarded TRUNCATE. Reverse SQLite conversion supports selected LIMIT, AUTOINCREMENT, IFNULL, binary literals and identifier quoting. Editor mode, conversion/undo, compatibility reporting and offline caching are integrated.
 - SQLite execution, not a SQL Server instance. Affinity, coercion, collations, date/time precision and zones, identity allocation/explicit inserts/reset, constraints, transaction semantics and trigger effects can differ. Use CONCAT for ambiguous string +. Unsupported constructs include GO client batches, variables, stored procedures, MERGE, server administration, locks/hints, advanced types, TOP PERCENT/WITH TIES, nested TOP/LIMIT rewrites, OUTPUT INTO, general schema names, and partial or unsafe casts. External-to-external conversion is not yet implemented. Source semantics: https://learn.microsoft.com/en-us/sql/t-sql/functions/datediff-transact-sql .
+
+## Turn 6 - 2.3.9 (development)
+
+- Five-dialect Universal SQL Converter (20 directed pairs): standalone dialog with explicit source/target selectors, editor import, separate original/output, per-statement route and compatibility report, copy and SQL download. No editor mutation, execution, history write or database mutation. Automatic editor dialect switching supports direct external-dialect pairs with undo. Existing broader SQLite adapter preview routes remain available when switching editor modes. Strict standalone conversion validates all distinct pairs.
+- Bounded portable DQL/DML: simple SELECT expressions, comparisons, CASE, IN/BETWEEN/LIKE, ordinary joins and grouping, UNION/INTERSECT/EXCEPT (where supported), selected null/string/aggregate/numeric functions, simple literal outer row limits, single-row INSERT VALUES, simple UPDATE/DELETE. The grammar gate and local pivot round-trip reject unsupported constructs rather than forwarding arbitrary dialect syntax. DDL preserves source type lengths and precision for bounded integer, decimal and character columns; common simple constraints, CREATE TABLE, ALTER ADD/DROP COLUMN and DROP TABLE. Named or advanced schemas, type enforcement, identity migration, routines, triggers, advanced date/time functions, casts, vendor-specific and guarded operations remain outside strict conversion.
+- A partial compatibility report is intentional: local equivalence tests are not real Oracle/MySQL/PostgreSQL/SQL Server execution. Explicit NULLS ordering is rejected for MySQL/T-SQL; implicit ordering can differ. SQL versions, collation, identifiers, empty strings/nulls, lengths, numeric coercions, constraints and transactions differ. Review all SQL before running it on another server. Mixed dialect clues fail closed; choose the source explicitly for common SQL. No automatic data/schema transfer or server connection.

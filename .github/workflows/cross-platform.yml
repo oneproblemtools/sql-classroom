@@ -67,6 +67,7 @@ jobs:
           node qa/mysql-compat.test.mjs
           node qa/postgresql-compat.test.mjs
           node qa/sqlserver-compat.test.mjs
+          node qa/cross-dialect.test.mjs
           node qa/oracle-expanded.test.mjs
           node qa/oracle-compat.test.mjs
           node qa/oracle-turn2.test.mjs
@@ -88,6 +89,10 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: node qa/sqlserver-ui.test.cjs
+      - name: Verify direct cross-dialect converter and offline mode
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/cross-dialect-ui.test.cjs
       - name: Verify transaction-safe offline update restart
         if: matrix.browser == 'chromium'
         run: node qa/update-restart.test.cjs
