@@ -3,9 +3,10 @@
 import {tokenize,planSql as oracleToSQLite,planOracle as sqliteToOracle,applyPlan as applyOraclePlan} from './oracle-compat.mjs';
 import {mysqlToSQLite,sqliteToMySQL,mysqlClues,validateMySQLLexical} from './mysql-compat.mjs';
 import {postgresToSQLite,sqliteToPostgres,postgresClues,validatePostgresLexical} from './postgresql-compat.mjs';
+import {planOracleAdvanced,oracleAdvancedClues} from './oracle-advanced.mjs';
 import {crossConvert} from './cross-dialect.mjs';
 import {sqlServerToSQLite,sqliteToSqlServer,sqlserverClues,validateSqlServerLexical} from './sqlserver-compat.mjs';
-export {tokenize,mysqlClues,validateMySQLLexical,postgresClues,validatePostgresLexical,sqlserverClues,validateSqlServerLexical};
+export {oracleAdvancedClues,tokenize,mysqlClues,validateMySQLLexical,postgresClues,validatePostgresLexical,sqlserverClues,validateSqlServerLexical};
 export const DIALECT_CATALOG=Object.freeze([
  {id:'sqlite',name:'SQLite',available:true,execution:'native'},
  {id:'oracle',name:'Oracle',available:true,execution:'compatibility'},
@@ -14,9 +15,10 @@ export const DIALECT_CATALOG=Object.freeze([
  {id:'sqlserver',name:'Microsoft SQL Server',available:true,execution:'compatibility'}
 ].map(Object.freeze));
 const native=sql=>({kind:'native',sql,notes:[]});
+const oraclePlanner=(sql,context={})=>planOracleAdvanced(sql,context)||oracleToSQLite(sql,context);
 const adapters=Object.freeze({
  sqlite:Object.freeze({toSQLite:native,fromSQLite:native}),
- oracle:Object.freeze({toSQLite:oracleToSQLite,fromSQLite:sqliteToOracle,apply:applyOraclePlan}),
+ oracle:Object.freeze({toSQLite:oraclePlanner,fromSQLite:sqliteToOracle,apply:applyOraclePlan}),
  mysql:Object.freeze({toSQLite:mysqlToSQLite,fromSQLite:sqliteToMySQL}),
  postgresql:Object.freeze({toSQLite:postgresToSQLite,fromSQLite:sqliteToPostgres}),
  sqlserver:Object.freeze({toSQLite:sqlServerToSQLite,fromSQLite:sqliteToSqlServer})
@@ -46,6 +48,7 @@ export function analyzeStatement(sql){
    if(w==='AUTO_INCREMENT'||word(i,'ON')&&word(i+1,'DUPLICATE')&&word(i+2,'KEY')||word(i,'INSERT')&&word(i+1,'IGNORE'))add('mysql',w);
   }
  }
+ if(oracleAdvancedClues(tokens))add('oracle','bounded advanced syntax');
  if(sqlserverClues(tokens))add('sqlserver','T-SQL syntax');
  if(postgresClues(tokens))add('postgresql','PostgreSQL syntax');
  if(mysqlClues(tokens)&&(!postgresClues(tokens)||mysqlClues(tokens.map(t=>t.kind==='word'&&['NOW','CHAR_LENGTH','CHARACTER_LENGTH'].includes(t.text.toUpperCase())?{...t,text:'shared_fn'}:t))))add('mysql','MySQL syntax');
@@ -55,13 +58,14 @@ export function analyzeStatement(sql){
 }
 export function compatibilityLevel(plan){
  if(plan.kind==='native'||plan.kind==='translated')return plan.kind;
- if(['rebuild','replace-view','truncate','emulated-function','merge'].includes(plan.kind))return 'emulated';
+ if(['rebuild','replace-view','truncate','emulated-function','merge','hierarchy'].includes(plan.kind))return 'emulated';
+ if(['plsql','sequence'].includes(plan.kind))return 'educational';
  if(['partial','educational','unsupported'].includes(plan.kind))return plan.kind;
  throw new DialectError('Unknown compatibility plan.');
 }
 // Retain the proven Oracle Auto fallback until additional adapters pass acceptance.
 export function planSql(original,{dialect='auto',...context}={}){
- if(dialect==='auto'){const t=tokenize(original);if(sqlserverClues(t)){const info=analyzeStatement(original);if(info.candidates.some(x=>x.dialect!=='sqlserver'))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');return sqlServerToSQLite(original);}if(postgresClues(t)){const info=analyzeStatement(original);if(info.candidates.some(x=>x.dialect!=='postgresql'))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');return postgresToSQLite(original);}if(mysqlClues(t)){const analysis=analyzeStatement(original);if(analysis.candidates.some(x=>x.dialect!=='mysql'&&!(x.dialect==='oracle'&&x.evidence.every(v=>v==='FROM'))))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');return mysqlToSQLite(original);}return oracleToSQLite(original,{dialect,...context});}
+ if(dialect==='auto'){const t=tokenize(original);if(oracleAdvancedClues(t)&&!sqlserverClues(t)&&!postgresClues(t)&&!mysqlClues(t)){const advanced=planOracleAdvanced(original,{dialect,...context});if(advanced)return advanced;}if(sqlserverClues(t)){const info=analyzeStatement(original);if(info.candidates.some(x=>x.dialect!=='sqlserver'))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');return sqlServerToSQLite(original);}if(postgresClues(t)){const info=analyzeStatement(original);if(info.candidates.some(x=>x.dialect!=='postgresql'))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');return postgresToSQLite(original);}if(mysqlClues(t)){const analysis=analyzeStatement(original);if(analysis.candidates.some(x=>x.dialect!=='mysql'&&!(x.dialect==='oracle'&&x.evidence.every(v=>v==='FROM'))))throw new DialectError('Mixed dialect clues. Select the intended dialect explicitly.');return mysqlToSQLite(original);}return oracleToSQLite(original,{dialect,...context});}
  return adapter(dialect).toSQLite(original,{dialect,...context});
 }
 export function planOracle(original){return adapter('oracle').fromSQLite(original)}

@@ -1,3 +1,5 @@
+import {looksLikePLSQL,runPLSQL} from './plsql-education.mjs';
+import {validateHierarchy,applySequence} from './oracle-advanced.mjs';
 import {planSql,planConversion,applyPlan,DIALECTS,tokenize,mysqlClues,validateMySQLLexical,postgresClues,validatePostgresLexical,sqlserverClues,validateSqlServerLexical} from './universal-compat.mjs';
 import {registerOracleFunctions} from './oracle-functions.mjs';
 // SQLite WASM adapter. No network database, no SQL simulation.
@@ -44,7 +46,10 @@ export class Engine{
   return {sql:count?result:source,count,notes:[...notes],report};
  }
  previewSQLite(source,opts={}){return this.previewDialect(source,{...opts,to:'sqlite'});}
- execute(sql,{dialect='sqlite'}={}){if(!DIALECTS.includes(dialect))throw Error('Unknown SQL dialect.');if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;try{if(dialect==='mysql')validateMySQLLexical(sql);if(dialect==='postgresql'||dialect==='auto')validatePostgresLexical(sql,{auto:dialect==='auto'});if(dialect==='sqlserver')validateSqlServerLexical(sql);}catch(e){return {results,error:{message:e.message,sql},ms:0}}this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);let plan=null;
+ execute(sql,{dialect='sqlite'}={}){if(!DIALECTS.includes(dialect))throw Error('Unknown SQL dialect.');if(typeof sql!=='string'||!sql.trim())throw Error('Write a SQL statement first.');if(sql.length>MAX_SQL)throw Error('SQL exceeds 250,000 characters.');const start=performance.now(),results=[];let error=null;
+ // PL/SQL blocks are parsed in full before evaluation; SQLite never sees their internal semicolons.
+ if(['oracle','auto'].includes(dialect)){try{const first=statements(sql,x=>this.c.sqlite3_complete(x)).next().value;if(first&&looksLikePLSQL(tokenize(first))){const plan=planSql(sql,{dialect:'oracle'}),output=runPLSQL(plan);return {results:[{sql:sql.trim(),columns:['DBMS_OUTPUT'],rows:output.map(x=>[x]),truncated:false,compatibility:{kind:'plsql',dialect:'oracle',notes:plan.notes,executedSql:null}}],error:null,ms:Math.round((performance.now()-start)*10)/10};}}catch(e){return {results,error:{message:e.message,sql},ms:0}}}
+ try{if(dialect==='mysql')validateMySQLLexical(sql);if(dialect==='postgresql'||dialect==='auto')validatePostgresLexical(sql,{auto:dialect==='auto'});if(dialect==='sqlserver')validateSqlServerLexical(sql);}catch(e){return {results,error:{message:e.message,sql},ms:0}}this.c.sqlite3_progress_handler(this.db.pointer,1000,()=>performance.now()-start>5000?1:0,0);try{for(const stmt of statements(sql,x=>this.c.sqlite3_complete(x))){if(empty(stmt))continue;let p;try{if(performance.now()-start>5000)throw Error('Query time limit exceeded.');const before=this.c.sqlite3_total_changes(this.db.pointer);let plan=null;
  if(dialect==='auto'){
  const ctx={dialect,hasObject:n=>!!this.db.selectValue("SELECT count(*) FROM sqlite_schema WHERE name=? COLLATE NOCASE",[n]),hasColumn:n=>this.state().objects.some(o=>o.columns.some(c=>c.name.toUpperCase()===n.toUpperCase()))};
  const head=tokenize(stmt).slice(0,5).map(t=>t.kind==='word'?t.text.toUpperCase():t.text);
@@ -56,6 +61,9 @@ export class Engine{
  if(!plan){try{p=this.db.prepare(stmt)}catch(nativeError){plan=planSql(stmt,ctx);if(plan.kind==='native')throw nativeError;}}
  }
  else if(dialect!=='sqlite')plan=planSql(stmt,{dialect});
+ if(plan?.kind==='plsql')throw Error('Run one complete anonymous PL/SQL block by itself.');
+ if(plan?.kind==='sequence'){const v=applySequence(this.db,plan,this.transaction()),compatibility={kind:'sequence',dialect:'oracle',notes:plan.notes,executedSql:null};results.push({sql:stmt.trim(),...(v===null?{changes:0}:{columns:[plan.alias],rows:[[v]],truncated:false}),compatibility});continue;}
+ if(plan?.kind==='hierarchy')validateHierarchy(this.db,plan);
  if(plan&&['rebuild','replace-view','truncate','merge'].includes(plan.kind)){const applied=applyPlan(this.db,plan,{inTransaction:this.transaction()});results.push({sql:stmt.trim(),changes:applied.changes,compatibility:{kind:plan.kind,dialect:plan.dialect||'oracle',notes:plan.notes,executedSql:applied.executedSql}});continue}
  if(!p)p=this.db.prepare(plan?.sql||stmt);
  const compatibility=plan&&plan.kind!=='native'?{kind:plan.kind,dialect:plan.dialect||'oracle',notes:plan.notes,executedSql:plan.sql}:undefined;
