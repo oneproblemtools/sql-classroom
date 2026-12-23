@@ -1,4 +1,4 @@
-# Ateliq Universal SQL Engine — Turn 1 checkpoint
+# Ateliq Universal SQL Engine — Turn 2 checkpoint
 
 This branch starts from SQL Classroom v2.3.3. The local SQLite WASM database, existing Oracle translator, storage format, authorizer, recovery and query limits remain unchanged.
 
@@ -15,6 +15,14 @@ This branch starts from SQL Classroom v2.3.3. The local SQLite WASM database, ex
 The settings restart action is shown only while a verified update is waiting. New-version cache verification, persisted drafts, live transaction state, pending worker calls, and other scoped app windows must pass before activation. The existing v2.3.3 page must be closed/reopened once to obtain this improved updater. Do not clear browser site storage.
 
 ## Next batches
-Oracle expansion; MySQL; PostgreSQL; SQL Server; cross-dialect converter; SDK and procedural emulation; final consolidated regression/release. Any non-equivalent features must have explicit limitations, not fabricated success.
+MySQL; PostgreSQL; SQL Server; cross-dialect converter; SDK and procedural emulation; final consolidated regression/release. Any non-equivalent features must have explicit limitations, not fabricated success.
 
 Run node qa/build-offline.cjs after modifying application assets. The dedicated universal and restart QA supplement existing Oracle regression tests.
+
+## Turn 2: extended Oracle and Chapter 8
+- Added deterministic local Oracle functions with bounded date, string and numeric handling. Direct-only SQLite registration prevents hidden execution inside imported views/triggers. Stored schema, authorizer and original user data format are unchanged.
+- Pure translations: NVL2, bounded DECODE, GREATEST/LEAST, non-DISTINCT ordered LISTAGG and simple ROWNUM. Local emulations: TO_DATE/TO_CHAR/TO_NUMBER, ADD_MONTHS, LAST_DAY, MONTHS_BETWEEN, NEXT_DAY, TRUNC, SUBSTR, INSTR, INITCAP, LPAD/RPAD, MOD. Supported forms only; Gregorian/English date models and bounded JavaScript precision, not Oracle NLS or full NUMBER precision.
+- Guarded MERGE: one integer-valued target primary key, unique source keys, direct column mappings, atomic UPSERT; unsupported forms rejected.
+- Chapter 8 retains 35 SQLite grading reference queries and displays separate formatted Oracle-style versions, including (+), ANY, ALL, NUMBER/VARCHAR2 and DESC. All adaptations are labeled pending source-page verification. No claim of verbatim text before the source is provided.
+- Known pending Oracle features: sequences, hierarchical queries, PIVOT, PL/SQL, procedures/packages, administrative/security features, full Oracle type enforcement and regular-expression compatibility. Additional procedural features remain planned for the later advanced batch.
+- Oracle references used for semantic checks: https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/ADD_MONTHS.html ; https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/MONTHS_BETWEEN.html ; https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/ROWNUM-Pseudocolumn.html ; https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/MERGE.html .

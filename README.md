@@ -1,4 +1,4 @@
-# SQL Classroom by Ateliq v2.3.4 (development checkpoint)
+# SQL Classroom by Ateliq v2.3.5 (development checkpoint)
 
 Learn, practice and master SQL for free. Open **https://oneproblemtools.github.io/sql-classroom/** in a supported browser. Wait for "Offline cache ready" before disconnecting. No account or database server required.
 

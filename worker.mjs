@@ -91,7 +91,7 @@ async function request(engine,path,data){
   const item=book.examples.find(e=>e.id===data.id);if(!item)throw Error('Unknown textbook exercise.');
   if(path==='book-check'){if(item.kind!=='select')throw Error('Use Run sample solution for this demonstration.');return checkPractice(engine,item,data.sql,book.setup,book.variant,'auto')}
   const demo=new Engine(engine.s,engine.base,{read:async()=>null,write:async()=>{}});
-  try{await demo.init();demo.db.exec(book.setup);return demo.execute(item.solution)}finally{demo.db?.close()}
+  try{await demo.init();demo.db.exec(book.setup);return demo.execute(item.oracleSolution||item.solution,{dialect:item.oracleSolution?'oracle':'sqlite'})}finally{demo.db?.close()}
  }
  if(path.startsWith('assessment-'))return requestAssessment(engine,path,data,async()=>{const r=await fetch('./practice.json');if(!r.ok)throw Error('Practice catalog unavailable');return r.json()});
  if(path==='practice-check'){const response=await fetch('./practice.json');if(!response.ok)throw Error('Practice catalog unavailable');const exercise=(await response.json()).find(x=>x.id===data.id);if(!exercise)throw Error('Unknown exercise.');const dataset=exercise.dataset||'college';if(dataset==='college')return checkPractice(engine,exercise,data.sql,'',undefined,'auto');const r=await fetch('./datasets.json');if(!r.ok)throw Error('Dataset catalog unavailable');const fixture=(await r.json())[dataset];const clear='DROP TABLE Enrollments; DROP TABLE Courses; DROP TABLE Students; DROP TABLE Departments; ';return checkPractice(engine,exercise,data.sql,clear+fixture.setup,fixture.variant,'auto');}

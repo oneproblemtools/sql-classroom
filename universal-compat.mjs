@@ -48,7 +48,7 @@ export function analyzeStatement(sql){
 }
 export function compatibilityLevel(plan){
  if(plan.kind==='native'||plan.kind==='translated')return plan.kind;
- if(['rebuild','replace-view','truncate'].includes(plan.kind))return 'emulated';
+ if(['rebuild','replace-view','truncate','emulated-function','merge'].includes(plan.kind))return 'emulated';
  if(['partial','educational','unsupported'].includes(plan.kind))return plan.kind;
  throw new DialectError('Unknown compatibility plan.');
 }

@@ -1,5 +1,6 @@
 // Dependency-free, bounded Oracle-to-SQLite compatibility layer.
 // Pure planner: never executes SQL. Unsupported constructs fail closed.
+import {LOCAL_FUNCTIONS,localFunctionName} from './oracle-functions.mjs';
 export const DIALECTS=['auto','sqlite','oracle'];
 export class CompatibilityError extends Error {constructor(msg){super('Oracle compatibility: '+msg);this.name='CompatibilityError'}}
 const fail=m=>{throw new CompatibilityError(m)};
@@ -134,6 +135,18 @@ function textbookGrouped(t,notes){
  }
  return t;
 }
+const isLocalFunction=t=>t?.kind==='word'&&Object.keys(LOCAL_FUNCTIONS).some(k=>upper(t)===localFunctionName(k));
+// Only a simple top-level ROWNUM bound, or a bound over an already sorted
+// subquery. ORDER BY at the same level would change which rows are selected.
+function oracleRownum(t,notes,oracle,context){
+ if(!has(t,'ROWNUM')||(!oracle&&context.hasColumn?.('ROWNUM')))return t;
+ const ix=top(t),where=ix.find(i=>at(t,i,'WHERE'));
+ if(!at(t,0,'SELECT')||where==null||!at(t,where+1,'ROWNUM')||t.length!==where+4||!['<','<=','='].includes(t[where+2]?.text)||t[where+3]?.kind!=='number'||!/^\d+$/.test(t[where+3].text)||!Number.isSafeInteger(Number(t[where+3].text))||ix.some(i=>['GROUP','HAVING','ORDER','LIMIT','FETCH','UNION','INTERSECT','MINUS','EXCEPT','DISTINCT'].includes(upper(t[i])))||t.filter(x=>word(x,'ROWNUM')).length!==1)fail('ROWNUM supports only SELECT ... WHERE ROWNUM < or <= a literal, with no same-level ORDER BY/grouping.');
+ const v=Number(t[where+3].text),op=t[where+2].text;
+ if(op==='='&&v!==1)fail('Only ROWNUM = 1 is supported.');
+ notes.add('Simple Oracle ROWNUM upper bound translated to LIMIT. Row selection without ordering may differ.');
+ return t.slice(0,where).concat(tokenize('LIMIT '+(op==='<'?Math.max(0,v-1):v)));
+}
 function expressions(t,notes,oracle,context){
  for(let i=0;i<t.length;i++){
   if(at(t,i,'DATE')&&t[i+1]?.kind==='string'){const d=isoDate(stringValue(t[i+1]),'YYYY-MM-DD');replace(t,i,i+2,lit(d));notes.add('ANSI date literal stored as ISO text.');continue}
@@ -144,10 +157,41 @@ function expressions(t,notes,oracle,context){
   if(k==='NVL'){t[i]=tok('IFNULL');notes.add('NVL uses SQLite IFNULL; implicit conversions follow SQLite.');continue}
   if(k==='TO_DATE'){
    const end=close(t,i+1),a=split(t.slice(i+2,end)),v=stringValue(a[0]?.[0]),fmt=stringValue(a[1]?.[0]);
-   if(a.length!==2||a.some(x=>x.length!==1)||v===null||fmt===null)fail('TO_DATE needs a literal and an explicit supported format.');
-   replace(t,i,end+1,lit(isoDate(v,fmt)));notes.add('TO_DATE literal converted to ISO date text.');continue
+   if(a.length===2&&a.every(x=>x.length===1)&&v!==null&&fmt!==null&&['YYYY-MM-DD','DD-MON-YYYY','DD/MM/YYYY'].includes(fmt.toUpperCase())){replace(t,i,end+1,lit(isoDate(v,fmt)));notes.add('TO_DATE literal converted to ISO date text.');continue;}
+   // Other supported masks and column values use the strict local date function.
+
   }
-  if(['TO_CHAR','TO_NUMBER','DECODE','NVL2','ADD_MONTHS','MONTHS_BETWEEN','LISTAGG','REGEXP_LIKE'].includes(k))fail(k+' is not implemented in this release.');
+  if(k==='NVL2'||k==='DECODE'||k==='GREATEST'||k==='LEAST'){
+   const end=close(t,i+1),args=split(t.slice(i+2,end));if(args.some(a=>!a.length))fail(k+' has an empty argument.');
+   let out;
+   if(k==='NVL2'){if(args.length!==3)fail('NVL2 requires three arguments.');out='(CASE WHEN NULLIF(('+sql(args[0])+'),'+lit('')+') IS NOT NULL THEN '+sql(args[1])+' ELSE '+sql(args[2])+' END)'}
+   else if(k==='DECODE'){
+    if(args.length<3||args.length>41||!(qualified(args[0])||args[0].length===1&&['word','identifier','number','string'].includes(args[0][0].kind)))fail('DECODE requires a simple column/literal and up to 19 search/result pairs.');
+    const pairs=args.slice(1),otherwise=pairs.length%2?sql(pairs.pop()):'NULL';
+    out='(CASE '+pairs.map((p,j)=>j%2?'THEN '+sql(p):'WHEN NULLIF(('+sql(args[0])+'),'+lit('')+') IS NULLIF(('+sql(p)+'),'+lit('')+')').join(' ')+' ELSE '+otherwise+' END)';
+   }else{
+    if(args.length<2)fail(k+' requires at least two arguments in compatibility mode.');
+    out=(k==='GREATEST'?'MAX':'MIN')+'('+args.map(a=>sql(a)).join(', ')+')';
+   }
+   replace(t,i,end+1,out);notes.add(k+' translated using SQLite expressions; Oracle implicit type coercion and collation can differ.');continue;
+  }
+  if(k==='LISTAGG'){
+   const end=close(t,i+1),args=split(t.slice(i+2,end));
+   if(args.length<1||args.length>2||args.some(a=>!a.length)||at(args[0],0,'DISTINCT')||!at(t,end+1,'WITHIN')||!at(t,end+2,'GROUP')||t[end+3]?.text!=='(')fail('LISTAGG supports non-DISTINCT WITHIN GROUP (ORDER BY ...) only.');
+   const last=close(t,end+3);
+   if(!at(t,end+4,'ORDER')||!at(t,end+5,'BY')||last<=end+6||at(t,last+1,'OVER')||args.some(a=>has(a,'OVERFLOW')))fail('LISTAGG analytic and overflow clauses are not supported.');
+   const order=sql(t.slice(end+6,last)),delimiter=args[1]?sql(args[1]):lit('');
+   replace(t,i,last+1,'GROUP_CONCAT(NULLIF(('+sql(args[0])+'),'+lit('')+'), COALESCE(('+delimiter+'),'+lit('')+') ORDER BY '+order+')');
+   notes.add('LISTAGG translated to ordered GROUP_CONCAT; Oracle overflow limits and collation differ.');continue;
+  }
+  if(k==='REGEXP_LIKE')fail('REGEXP_LIKE is not implemented. Complex regular expressions are not evaluated locally.');
+  if(Object.hasOwn(LOCAL_FUNCTIONS,k)){
+   // Functions shared with SQLite retain native behavior in Auto when the
+   // native query prepares successfully. Explicit Oracle mode uses local semantics.
+   const [min,max]=LOCAL_FUNCTIONS[k],end=close(t,i+1),args=split(t.slice(i+2,end));
+   if(args.length<min||args.length>max||args.some(a=>!a.length))fail(k+' supports '+min+(min===max?'':' to '+max)+' argument(s) in this release.');
+   t[i]=tok(localFunctionName(k));notes.add(k+' uses a deterministic local Oracle function; ISO/Gregorian dates, English format models, SQLite storage and JS numeric precision apply.');continue;
+  }
  }
  return t;
 }
@@ -174,6 +218,7 @@ function rowLimit(t,notes,to){
 export function planOracle(original){
  const native={kind:'native',sql:original,notes:[]};let t=tokenize(original);if(t.at(-1)?.text===';')t.pop();if(!t.length)return native;
  const notes=new Set(),first=upper(t[0]);
+ if(t.some(isLocalFunction))fail('Local Oracle runtime helper SQL is not portable. Use the original Oracle statement.');
  if(['PRAGMA','ATTACH','DETACH','VACUUM','REINDEX','ANALYZE'].includes(first)||has(t,'AUTOINCREMENT')||has(t,'WITHOUT')&&has(t,'ROWID'))fail('This SQLite-specific operation has no automatic Oracle equivalent.');
  if(first==='CREATE'&&at(t,1,'TABLE')){
   const i=top(t).find(j=>t[j].text==='(');
@@ -201,17 +246,41 @@ export function planOracle(original){
  }
  return notes.size?{kind:'translated',sql:sql(t)+';',notes:[...notes]}:native;
 }
+function mergePlan(t){
+ const ix=top(t),u=ix.find(i=>at(t,i,'USING')),on=ix.find(i=>at(t,i,'ON')),w=ix.filter(i=>at(t,i,'WHEN'));
+ if(!at(t,1,'INTO')||u==null||on==null||w.length!==2||!(u<on&&on<w[0]&&w[0]<w[1]))fail('MERGE supports one target, one source, WHEN MATCHED UPDATE and WHEN NOT MATCHED INSERT.');
+ const target=parseRef(t.slice(2,u)),source=parseRef(t.slice(u+1,on));
+ if(!target||!source||eq(target.name,source.name)||eq(target.alias,source.alias))fail('MERGE needs two distinct ordinary tables and aliases.');
+ const col=(p,ref,unqualified=false)=>{if(qualified(p)&&eq(unquote(p[0]),ref.alias))return unquote(p[2]);if(unqualified&&p.length===1&&ident(p[0]))return unquote(p[0]);return null};
+ const cond=t.slice(on+1,w[0]);if(cond[0]?.text!=='('||close(cond,0)!==cond.length-1)fail('MERGE requires ON (target.key = source.key).');
+ const c=cond.slice(1,-1);if(c.length!==7||c[3].text!=='=')fail('MERGE supports a single key equality.');
+ const targetKey=col(c.slice(0,3),target)||col(c.slice(4),target),sourceKey=col(c.slice(0,3),source)||col(c.slice(4),source);
+ if(!targetKey||!sourceKey)fail('MERGE ON must compare target and source columns.');
+ const update=t.slice(w[0],w[1]),insert=t.slice(w[1]);
+ if(!['WHEN','MATCHED','THEN','UPDATE','SET'].every((x,i)=>at(update,i,x))||!['WHEN','NOT','MATCHED','THEN','INSERT'].every((x,i)=>at(insert,i,x))||insert[5]?.text!=='(')fail('MERGE clause filtering, DELETE and reordered clauses are not supported.');
+ const ie=close(insert,5);
+ if(!at(insert,ie+1,'VALUES')||insert[ie+2]?.text!=='('||close(insert,ie+2)!==insert.length-1)fail('MERGE INSERT requires an explicit column list and VALUES list.');
+ const columns=split(insert.slice(6,ie)).map(p=>col(p,target,true)),values=split(insert.slice(ie+3,-1)).map(p=>col(p,source));
+ if(!columns.length||columns.length!==values.length||columns.some(x=>!x)||values.some(x=>!x)||new Set(columns.map(v=>v.toUpperCase())).size!==columns.length)fail('MERGE INSERT supports unique target columns mapped directly to source columns.');
+ const keyIndex=columns.findIndex(x=>eq(x,targetKey));if(keyIndex<0||!eq(values[keyIndex],sourceKey))fail('MERGE INSERT must map the ON keys.');
+ const assignments=split(update.slice(5)).map(p=>{const k=p.findIndex(x=>x.text==='=');return [col(p.slice(0,k),target,true),col(p.slice(k+1),source)]});
+ if(!assignments.length||assignments.some(([a,b])=>!a||!b||eq(a,targetKey)||!columns.some((x,i)=>eq(x,a)&&eq(values[i],b)))||new Set(assignments.map(x=>x[0].toUpperCase())).size!==assignments.length)fail('MERGE UPDATE must map non-key columns to their same INSERT source mappings.');
+ const statement='INSERT INTO main.'+qid(target.name)+' ('+columns.map(qid).join(', ')+') SELECT '+values.map(x=>qid(source.alias)+'.'+qid(x)).join(', ')+' FROM main.'+qid(source.name)+' AS '+qid(source.alias)+' WHERE 1 ON CONFLICT ('+qid(targetKey)+') DO UPDATE SET '+assignments.map(([x])=>qid(x)+' = excluded.'+qid(x)).join(', ')+';';
+ return {kind:'merge',sql:statement,target:target.name,source:source.name,targetKey,sourceKey,notes:['Guarded MERGE emulated using SQLite UPSERT for a single integer-valued primary key. Source keys must be unique and non-NULL. SQLite constraints and transactions apply; other MERGE patterns are unsupported.']};
+}
+
 export function planSql(original,{dialect='auto',...context}={}){
  if(!DIALECTS.includes(dialect))fail('Unknown dialect.');
  const native={kind:'native',sql:original,notes:[]};
  if(dialect==='sqlite')return native;
  let t=tokenize(original);if(t.at(-1)?.text===';')t.pop();if(!t.length)return native;
- const notes=new Set(),oracle=dialect==='oracle',finish=(kind='translated',extra={})=>({kind,sql:sql(t)+';',notes:[...notes],...extra});
+ const notes=new Set(),oracle=dialect==='oracle',finish=(kind='translated',extra={})=>({kind:kind==='translated'&&t.some(isLocalFunction)?'emulated-function':kind,sql:sql(t)+';',notes:[...notes],...extra});
  const first=upper(t[0]);
  if(['GRANT','REVOKE','DECLARE'].includes(first)||first==='BEGIN'&&t.length>1&&!['TRANSACTION','DEFERRED','IMMEDIATE','EXCLUSIVE'].includes(upper(t[1])))fail(first+' requires an Oracle server or an explicitly labeled future simulation; nothing executed.');
  if(first==='CREATE'&&['SCHEMA','SEQUENCE','PROCEDURE','PACKAGE','SYNONYM','FUNCTION','USER','ROLE'].includes(upper(t[1])))fail('CREATE '+upper(t[1])+' is not supported; use New Independent Database for schemas.');
  if(['DESC','DESCRIBE'].includes(first)){if(t.length!==2||!ident(t[1]))fail('DESCRIBE supports one local table or view name.');notes.add('DESCRIBE shows SQLite column metadata, not Oracle SQL*Plus formatting.');return finish('translated',{sql:'PRAGMA table_info('+qid(unquote(t[1]))+');'})}
  if(first==='DELETE'&&t[1]?.text==='*'&&at(t,2,'FROM')){t.splice(1,1);notes.add('Textbook DELETE * FROM normalized to DELETE FROM.');}
+ if(first==='MERGE')return mergePlan(t);
  if(first==='TRUNCATE'){
   if(t.length!==3||!at(t,1,'TABLE')||!ident(t[2]))fail('Only TRUNCATE TABLE name is supported.');
   notes.add('Emulates row removal using DELETE; SQLite transactions, triggers and FK rules apply.');return finish('truncate',{sql:'DELETE FROM '+sql(t.slice(2))+';',table:unquote(t[2])});
@@ -219,7 +288,7 @@ export function planSql(original,{dialect='auto',...context}={}){
  if(first==='CREATE'&&at(t,1,'OR')&&at(t,2,'REPLACE')&&at(t,3,'VIEW')){
   if(!ident(t[4])||(!at(t,5,'AS')&&t[5]?.text!=='('))fail('Invalid CREATE OR REPLACE VIEW.');
   const create=t.slice(0,1).concat(t.slice(3));const p=planSql(sql(create),{dialect,...context});
-  if(['unsupported','rebuild'].includes(p.kind))fail('Unsupported view definition.');
+  if(['unsupported','rebuild','emulated-function'].includes(p.kind))fail('Unsupported view definition.');
   notes.add('View replacement is atomic; view triggers are not silently dropped.');return {kind:'replace-view',sql:p.sql,table:unquote(t[4]),notes:[...notes,...p.notes]};
  }
  if(first==='ALTER'&&at(t,1,'TABLE')&&ident(t[2])){
@@ -240,8 +309,10 @@ export function planSql(original,{dialect='auto',...context}={}){
  else if(first==='CREATE'&&at(t,1,'VIEW')){const as=top(t).find(i=>at(t,i,'AS'));if(as!=null)t=t.slice(0,as+1).concat(expressions(t.slice(as+1),notes,oracle,context));}
  const minus=top(t).filter(i=>at(t,i,'MINUS')&&at(t,i+1,'SELECT'));
  if(minus.length){if(minus.length!==1||top(t).some(i=>['UNION','INTERSECT','EXCEPT'].includes(upper(t[i]))))fail('Mixed set operators require explicit subqueries.');t[minus[0]]=tok('EXCEPT');notes.add('Oracle MINUS converted to EXCEPT.')}
+ t=oracleRownum(t,notes,oracle,context);
  t=rowLimit(t,notes,'sqlite');
- if(oracle&&t.some(x=>word(x,'ROWNUM')||word(x,'CONNECT_BY_ROOT')||word(x,'PRIOR')))fail('ROWNUM and hierarchical queries are not yet supported.');
+ if(first==='CREATE'&&t.some(isLocalFunction))fail('Local Oracle function emulation is limited to direct statements, not stored views or triggers.');
+ if(oracle&&t.some(x=>word(x,'ROWNUM')||word(x,'CONNECT_BY_ROOT')||word(x,'PRIOR')))fail('This ROWNUM or hierarchical query pattern is not supported.');
  return notes.size?finish():native;
 }
 
@@ -249,6 +320,23 @@ export function planSql(original,{dialect='auto',...context}={}){
 // before generated SQL runs. All generated DDL is single-statement and atomic.
 function atomic(db,fn){db.exec('SAVEPOINT "__sc_oracle_atomic"');try{const r=fn();db.exec('RELEASE "__sc_oracle_atomic"');return r}catch(e){try{db.exec('ROLLBACK TO "__sc_oracle_atomic"; RELEASE "__sc_oracle_atomic"')}catch{}throw e}}
 export function applyPlan(db,plan,{inTransaction=false}={}){
+ if(plan.kind==='merge'){
+  return atomic(db,()=>{
+   const {target,source,targetKey,sourceKey}=plan;
+   for(const name of [target,source]){
+    const row=db.selectObjects("SELECT sql FROM main.sqlite_schema WHERE type='table' AND name=? COLLATE NOCASE",[name])[0];
+    if(!row?.sql||!/^CREATE\s+TABLE\b/i.test(row.sql)||/^sqlite_/i.test(name)||db.selectValue("SELECT count(*) FROM temp.sqlite_schema WHERE name=? COLLATE NOCASE",[name]))fail('MERGE requires ordinary unshadowed main database tables.');
+   }
+   if(db.selectValue("SELECT count(*) FROM main.sqlite_schema WHERE type='trigger' AND tbl_name=? COLLATE NOCASE",[target]))fail('MERGE is blocked on a target with triggers.');
+   for(const row of db.selectArrays("SELECT name FROM main.sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'"))if(db.selectArrays('PRAGMA main.foreign_key_list('+qid(row[0])+')').some(f=>eq(f[2],target)&&!['NO ACTION','RESTRICT'].includes(f[5])))fail('MERGE is blocked on a target with mutating foreign-key update actions.');
+   const pk=db.selectArrays('PRAGMA main.table_xinfo('+qid(target)+')').filter(c=>c[5]);
+   if(pk.length!==1||!eq(pk[0][1],targetKey)||!['INTEGER','INT','NUMERIC','NUMBER'].includes(pk[0][2].toUpperCase()))fail('MERGE ON requires the target single integer/numeric primary key.');
+   if(!db.selectArrays('PRAGMA main.table_xinfo('+qid(source)+')').some(c=>eq(c[1],sourceKey)&&c[6]===0))fail('MERGE requires an ordinary source key column.');
+   for(const [name,key] of [[target,targetKey],[source,sourceKey]])if(db.selectValue('SELECT EXISTS(SELECT 1 FROM main.'+qid(name)+' WHERE typeof('+qid(key)+") <> 'integer')"))fail('MERGE keys must contain non-NULL integer values.');
+   if(db.selectValue('SELECT EXISTS(SELECT 1 FROM main.'+qid(source)+' GROUP BY '+qid(sourceKey)+' HAVING COUNT(*)>1)'))fail('MERGE source contains duplicate keys. Nothing changed.');
+   db.exec(plan.sql);return {changes:Number(db.changes()),executedSql:plan.sql};
+  });
+ }
  if(plan.kind==='truncate'){
   const name=plan.table;
   if(db.selectValue("SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND tbl_name=? COLLATE NOCASE",[name]))fail('TRUNCATE is blocked on a table with triggers; use explicit DELETE if intended.');
