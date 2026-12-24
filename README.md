@@ -1,6 +1,6 @@
-# SQL Classroom by Ateliq — v2.4.1 release candidate
+# SQL Classroom by Ateliq — v2.4.1
 
-Learn SQL from the first SELECT to advanced queries, completely offline after the app files have been verified. The live student app is at https://oneproblemtools.github.io/sql-classroom/; this development branch is the prepared **v2.4.1 candidate**, not the currently published version.
+Learn SQL from the first SELECT to advanced queries, completely offline after the app files have been verified. The live student app is at https://oneproblemtools.github.io/sql-classroom/. **v2.4.1 is published and verified.**
 
 ## What's included
 
@@ -21,9 +21,9 @@ Learn SQL from the first SELECT to advanced queries, completely offline after th
 
 ## Install and update
 
-Use the installable web app on supported Windows, macOS, Linux, Android and iOS browsers, or open a normal browser tab. Wait for **Offline cache ready** before disconnecting. No database server or account is required. Legacy Windows portable ZIP packages are separate editions and do not contain this candidate engine.
+Use the installable web app on supported Windows, macOS, Linux, Android and iOS browsers, or open a normal browser tab. Wait for **Offline cache ready** before disconnecting. No database server or account is required. Legacy Windows portable ZIP packages are separate editions and do not contain this release engine.
 
-When moving from the published v2.3.3, finish transactions, save/export important work, wait for the verified update, close all SQL Classroom windows and reopen. On the new version, Settings can perform a transaction-safe verified Update & restart. Never clear site data to update. Data is local to each browser/profile and separate from native portable editions.
+When moving from the published v2.3.3, finish transactions, save/export important work, wait for the verified update, close all SQL Classroom windows and reopen. On the new version, click **Update now** when a verified update is available. The transaction-safe restart preserves local work. Never clear site data to update. Data is local to each browser/profile and separate from native portable editions.
 
 ## Keyboard shortcuts
 
@@ -34,3 +34,7 @@ Prepared by Muhammad Asif. Developed by Ateliq.
 ### Simple installation and updates
 
 Click **Install app** once. Supported browsers open their native install prompt; other browsers show two steps for the detected device. Installed mode hides the install action. Click **Update now** when available: the app verifies files and safely saves drafts before reloading. Finish open transactions and close other app windows if requested. No reinstall or clearing site data is needed.
+
+## Release verification
+
+v2.4.1 passed all six cross-platform GitHub Actions jobs on [run 51545800615](https://github.com/oneproblemtools/sql-classroom/actions/runs/51545800615), and the deployed site passed all 57 exact asset hash checks and 432 desktop browser acceptance checks. Mobile and macOS checks use automated browser profiles, not physical-device certification.

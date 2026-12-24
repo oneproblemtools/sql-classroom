@@ -1,4 +1,4 @@
-# v2.4.1 release candidate — deployment checklist
+# v2.4.1 release — deployment checklist
 
 ## Release scope
 
@@ -38,3 +38,10 @@ Latest v2.4.1 local acceptance: 999 browser checks passed, including the direct 
 CI follow-up: the assistant close action now restores focus synchronously; regression explicitly checks that a queued close event cannot steal editor focus. WebKit offline suites stop the local origin and independently verify that it is unreachable before reloading from the service worker; Chromium continues to use browser offline emulation. No offline assertions or jobs were removed.
 
 Focus regression reproduced before fix and passed afterward; 37 Assistant browser checks and 125 Chapter 8 checks passed locally.
+
+## Completed publication
+
+- Approved [PR #1](https://github.com/oneproblemtools/sql-classroom/pull/1), tested candidate `5ea93e7b69bf48f1705ca22f5933879fec7b1cf5` merged into main at `ad0a478567e9615031cf6710403a07b60db1bb01`.
+- [Final CI run](https://github.com/oneproblemtools/sql-classroom/actions/runs/51545800615): all 6 jobs passed after rerunning the two macOS runner-queue cancellations. No acceptance tests removed.
+- GitHub Pages build status built; v2.4.1 HTML, service worker and all 57 exact deployed asset hashes matched. Live 432 desktop browser acceptance checks passed, including offline reload, local SQL execution and grading.
+- Publication is complete at https://oneproblemtools.github.io/sql-classroom/. The legacy portable Windows ZIP is intentionally not replaced.
