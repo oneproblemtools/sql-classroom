@@ -15,7 +15,7 @@ This branch starts from SQL Classroom v2.3.3. The local SQLite WASM database, ex
 The settings restart action is shown only while a verified update is waiting. New-version cache verification, persisted drafts, live transaction state, pending worker calls, and other scoped app windows must pass before activation. The existing v2.3.3 page must be closed/reopened once to obtain this improved updater. Do not clear browser site storage.
 
 ## Next batches
-Final consolidated regression/release. Any non-equivalent features must have explicit limitations, not fabricated success.
+Final release candidate preparation; see RELEASE_CHECKLIST.md. Any non-equivalent features must have explicit limitations, not fabricated success.
 
 Run node qa/build-offline.cjs after modifying application assets. The dedicated universal and restart QA supplement existing Oracle regression tests.
 
@@ -56,3 +56,7 @@ Run node qa/build-offline.cjs after modifying application assets. The dedicated 
 - Advanced Oracle: bounded CONNECT BY LEVEL <= 1..10000 translated into a recursive CTE; guarded null-root integer unique-ID parent-child hierarchy with one PRIOR equality and explicit output columns; one grouping column PIVOT with simple SUM/AVG/MIN/MAX/COUNT and named nonempty literal values; UNPIVOT compatible measures with named text labels and optional INCLUDE/EXCLUDE NULLS. No arbitrary roots, ORDER SIBLINGS, paths, dynamic pivot, schema migration or general hierarchy semantics. SQLite affinity/collation and result limits apply.
 - Session-only sequences (explicitly Educational): CREATE/DROP SEQUENCE, positive safe-integer START WITH / INCREMENT BY, SELECT seq.NEXTVAL/CURRVAL FROM DUAL, max 64 per local database object. CURRVAL requires NEXTVAL; sequence values do not roll back. No persistent definitions/state, no export, no DML NEXTVAL, no cache/cycle/security; reload/database replacement clears session sequences. Create/drop inside transactions refused.
 - Educational read-only anonymous PL/SQL interpreter, full block parsed before evaluation. NUMBER, INTEGER, PLS_INTEGER, VARCHAR2, BOOLEAN, assignment, IF/ELSIF/ELSE, FOR/REVERSE, WHILE, DBMS_OUTPUT.PUT_LINE and selected arithmetic/string/null expressions. No SQL access, SELECT INTO, procedures/packages, dynamic SQL, exceptions, DML/DDL or transactions in blocks. Bounded 30,000 steps, 10,000 loop iterations, 500 output lines. No evaluation of arbitrary JavaScript. Result labels distinguish local educational output from executed SQLite SQL; converter refuses runtime-only plans. Native Auto remains native-first.
+
+## Turn 8 - v2.4.0 release candidate
+
+- Prepared cohesive release version, user/SDK/upgrade documentation and actual published-baseline migration acceptance test. The candidate remains isolated from main pending owner review and publication. The deployed v2.3.3 updater requires finishing transactions, saving work, closing all old windows and reopening; v2.4.0 supports the guarded in-app restart action. See RELEASE_CHECKLIST.md.

@@ -25,6 +25,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -50,6 +52,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -78,6 +82,10 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
         run: node qa/book-oracle-ui.test.cjs
+      - name: Verify legacy Oracle conversion and offline UI
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/oracle-ui.test.cjs
       - name: Verify MySQL conversion and offline mode
         env:
           BROWSER: ${{ matrix.browser }}
@@ -101,6 +109,18 @@ jobs:
       - name: Verify transaction-safe offline update restart
         if: matrix.browser == 'chromium'
         run: node qa/update-restart.test.cjs
+      - name: Verify actual published-version upgrade and legacy workspace preservation
+        if: matrix.browser == 'chromium'
+        run: node qa/release-upgrade.test.cjs
+      - name: Verify editor conversion and workspace controls
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          node qa/editor-conversion-ui.test.cjs
+          node qa/workspace-redesign.test.cjs
+      - name: Verify responsive layout, installation and theme
+        if: matrix.browser == 'chromium'
+        run: node qa/final-ui.cjs
       - name: Test all DBMS concepts and existing assistant regression
         run: |
           node qa/dbms-reference.test.cjs
