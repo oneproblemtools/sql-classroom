@@ -11,11 +11,11 @@ const live=process.env.SQLCLASSROOM_URL;let u=live;if(!live){await new Promise(r
 const browser=process.env.BROWSER||'chromium',device=process.env.DEVICE||'desktop';
 b=await pw[browser].launch({headless:true,...(process.env.BROWSER_EXE?{executablePath:process.env.BROWSER_EXE}:{})});
 c=await b.newContext(device==='desktop'?{viewport:{width:1440,height:900}}:pw.devices[device]);
-const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.goto(u);await ready(p);assert.ok(await p.evaluate(()=>isSecureContext));pass('Cold start '+process.platform+' '+browser+' '+device);
+const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>window.addEventListener('beforeinstallprompt',e=>{if(e.isTrusted){e.preventDefault();e.stopImmediatePropagation()}},true));await p.goto(u);await ready(p);assert.ok(await p.evaluate(()=>isSecureContext));pass('Cold start '+process.platform+' '+browser+' '+device);
 const counts='SELECT (SELECT COUNT(*) FROM EMP),(SELECT COUNT(*) FROM DEPT),(SELECT COUNT(*) FROM SALGRADE),(SELECT COUNT(*) FROM Students)';
 assert.deepEqual((await run(p,counts))[0].rows,[[14,4,5,7]]);assert.equal((await req(p,'state')).objects.length,7);pass('Seven tables and original records');
 const [lessons,exercises,book]=await p.evaluate(async()=>Promise.all(['lessons.json','practice.json','book.json'].map(f=>fetch('./'+f).then(r=>r.json()))));
-assert.equal(lessons.length,62);assert.equal(exercises.length,86);assert.equal(book.examples.length,35);
+assert.equal(lessons.length,62);assert.equal(exercises.length,86);assert.equal(book.examples.filter(x=>!x.printedSql).length,35);assert.ok(book.examples.some(x=>x.printedSql));
 const version=(await req(p,'state')).version;
 for(const l of lessons)for(const [i,e] of l.examples.entries()){let r=await req(p,'lesson-run',{lesson:l.id,example:i});assert.equal(r.error,null,JSON.stringify(r.error));let a=r.results.filter(x=>x.columns).map(x=>({columns:x.columns,rows:x.rows}));if(e.sql.trim()==='SELECT sqlite_version() AS Engine_Version;')assert.deepEqual(a,[{columns:['Engine_Version'],rows:[[version]]}]);else if(e.sql.includes('EXPLAIN QUERY PLAN'))assert.match(a[0].rows[0][3],/SEARCH Students USING INDEX idx_students_city/);else assert.deepEqual(a,e.preview);pass('Lesson '+l.id+' example '+(i+1))}
 for(const e of exercises){let r=await req(p,'practice-check',{id:e.id,sql:e.solution});assert.equal(r.correct,true,JSON.stringify(r));assert.equal(r.fixturesPassed,2);pass('Guided '+e.id)}

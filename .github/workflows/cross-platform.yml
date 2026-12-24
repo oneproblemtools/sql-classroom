@@ -25,6 +25,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -50,6 +52,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -60,6 +64,67 @@ jobs:
       - name: Verify exact stable application assets
         run: |
           node -e "const fs=require('fs'),c=require('crypto');let h=JSON.parse(fs.readFileSync('sw.js','utf8').match(/const ASSET_HASHES=(\{.*?\});\n/)[1]);for(const [p,v] of Object.entries(h)){const f=p==='./'?'index.html':p.slice(2);if(c.createHash('sha256').update(fs.readFileSync(f)).digest('hex')!==v)throw Error('Asset mismatch '+f)}console.log('PASS '+Object.keys(h).length+' exact asset hashes')"
+      - name: Verify universal compatibility boundary and existing SQL conversion
+        run: |
+          node qa/build-offline.cjs --check
+          node qa/universal-compat.test.mjs
+          node qa/mysql-compat.test.mjs
+          node qa/postgresql-compat.test.mjs
+          node qa/sqlserver-compat.test.mjs
+          node qa/cross-dialect.test.mjs
+          node qa/oracle-advanced.test.mjs
+          node qa/oracle-expanded.test.mjs
+          node qa/oracle-compat.test.mjs
+          node qa/oracle-turn2.test.mjs
+          node qa/bidirectional.test.mjs
+          node qa/editor-conversion.test.mjs
+      - name: Verify Chapter 8 solution display and isolated run
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/book-oracle-ui.test.cjs
+      - name: Verify legacy Oracle conversion and offline UI
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/oracle-ui.test.cjs
+      - name: Verify MySQL conversion and offline mode
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/mysql-ui.test.cjs
+      - name: Verify PostgreSQL conversion and offline mode
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/postgresql-ui.test.cjs
+      - name: Verify SQL Server conversion and offline mode
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/sqlserver-ui.test.cjs
+      - name: Verify direct cross-dialect converter and offline mode
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/cross-dialect-ui.test.cjs
+      - name: Verify advanced Oracle and educational runtime offline
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/oracle-advanced-ui.test.cjs
+      - name: Verify transaction-safe offline update restart
+        if: matrix.browser == 'chromium'
+        run: node qa/update-restart.test.cjs
+      - name: Verify actual published-version upgrade and legacy workspace preservation
+        if: matrix.browser == 'chromium'
+        run: node qa/release-upgrade.test.cjs
+      - name: Verify editor conversion and workspace controls
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          node qa/editor-conversion-ui.test.cjs
+          node qa/workspace-redesign.test.cjs
+      - name: Verify simple install flow
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/install-flow.cjs
+      - name: Verify responsive layout, installation and theme
+        if: matrix.browser == 'chromium'
+        run: node qa/final-ui.cjs
       - name: Test all DBMS concepts and existing assistant regression
         run: |
           node qa/dbms-reference.test.cjs

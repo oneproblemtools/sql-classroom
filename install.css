@@ -2,3 +2,14 @@
 .install-bar[hidden]{display:none!important}
 
 #installPanel h3{font-size:14px;margin:12px 0 5px}#installSteps{padding-left:24px;line-height:1.5;margin:6px 0 14px}#installSteps li{margin:5px 0}#installNative,#installManual,#installWindows a{width:100%;box-sizing:border-box;min-height:44px;margin:5px 0;text-align:center}#installManual{font-weight:700}.install-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.install-actions button{min-height:44px;flex:1 1 auto}#installLink{width:100%;box-sizing:border-box;margin-top:8px;font-size:16px}#installPanel[open]{display:block}#installPanel:not([open]){display:none}
+
+/* Compact, device-specific install fallback (native prompt needs no dialog). */
+#installPanel{width:min(400px,calc(100% - 24px));padding:18px}
+#installPanel .install-for{font-weight:650;margin:16px 0 4px}
+#installSteps{margin:0 0 12px;padding-left:21px}
+#installMessage{font-size:13px;margin:12px 0;color:inherit}
+#installDone{width:100%;min-height:44px}
+#installOptions{margin-top:12px;font-size:13px}
+#installOptions summary{cursor:pointer;padding:7px 0;color:inherit}
+#installOptions button,#installOptions .install-download{margin:6px 0;width:100%;min-height:40px;text-align:center;box-sizing:border-box}
+#installOptions p{font-size:12px;margin:8px 0}

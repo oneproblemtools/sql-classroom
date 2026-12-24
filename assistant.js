@@ -456,7 +456,7 @@
     const raw=String(input??'');
     if(/^(?:oracle (?:compatibility|mode|sql)|how to run oracle sql|oracle sql kaise (?:run|chalaye)|oracle compatibility kya hai)[?.! ]*$/i.test(raw.trim())){
       const roman=language==='roman'||(language!=='english'&&/kaise|kya hai/i.test(raw));
-      return {kind:'answer',source:'compatibility',message:roman?'Offline Oracle madad':'Offline Oracle compatibility help',topics:[{id:'oracle-compatibility',title:'Oracle SQL in SQL Classroom',explanation:roman?'Practice workspace mein SQL dialect se Auto ya Oracle compatibility select karein. NVL, DUAL, SYSDATE, MINUS, ANY/ALL aur simple (+) joins supported hain. Result mein converted SQL dekhein. GRANT, REVOKE aur PL/SQL supported nahi hain. Compatibility guide mein limitations dekhein.':'Choose Auto (native SQLite first) or Oracle compatibility in the Practice workspace. Supported examples include NVL, DUAL, SYSDATE, MINUS, simple ANY/ALL and (+) joins. Expand View executed SQLite SQL to learn the conversion. GRANT, REVOKE and PL/SQL are not implemented. See the Compatibility guide for limitations.',sql:'SELECT NVL(NULL, 42) FROM DUAL;'}]};
+      return {kind:'answer',source:'compatibility',message:roman?'Offline Oracle madad':'Offline Oracle compatibility help',topics:[{id:'oracle-compatibility',title:'Oracle SQL in SQL Classroom',explanation:roman?'Practice workspace mein SQL dialect se Auto ya Oracle compatibility select karein. NVL, DUAL, SYSDATE, MINUS, ANY/ALL, simple (+) joins, NVL2, DECODE aur selected date/string functions supported hain. ADD_MONTHS, TO_CHAR aur doosre local functions Emulated label ke saath aate hain. Result mein execution details dekhein. Limited anonymous PL/SQL, session-only sequences aur selected hierarchy/PIVOT/UNPIVOT supported hain. GRANT, REVOKE aur stored routines supported nahi hain. Compatibility guide mein limitations dekhein.':'Choose Auto (native SQLite first) or Oracle compatibility in the Practice workspace. Supported examples include NVL, DUAL, SYSDATE, MINUS, simple ANY/ALL and (+) joins, NVL2, DECODE, selected date/string functions, LISTAGG and simple ROWNUM bounds. Local functions such as ADD_MONTHS and TO_CHAR are labeled Emulated, not portable SQLite SQL. Expand View executed SQLite SQL for details. Selected CONNECT BY, PIVOT/UNPIVOT, session-only sequences and bounded anonymous PL/SQL are available. GRANT, REVOKE and stored routines are unsupported. See the Compatibility guide for limitations.',sql:'SELECT NVL(NULL, 42) FROM DUAL;'}]};
     }
     const translated=romanRequest(raw),englishSchema=!translated&&!exactConcept(raw)&&schemaAnswer(raw,context,tutor),cue=!englishSchema&&!exactConcept(raw)&&romanCue.test(raw),roman=language==='roman'||(language!=='english'&&(!!translated||cue));
     let r;
@@ -469,7 +469,7 @@
   const api=Object.freeze({answer:answerWithContext,schemaAnswer,readContext,romanRequest,encodeHistory,decodeHistory,romanTopicCount:Object.keys(romanTopics).length,catalog:Object.freeze(catalog),suggestions:Object.freeze(suggestions),topicCount:topics.length});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
-  let context=null,lastTutor=null,exchanges=[],opener=null,focusEditor=false,storageOK=true;
+  let context=null,lastTutor=null,exchanges=[],opener=null,storageOK=true;
   const doc=root.document,$=id=>doc.getElementById(id),dialog=$('assistantDialog'),open=$('openAssistant');
   if(!dialog||!open)return;
   const input=$('assistantQuestion'),log=$('assistantLog'),form=$('assistantForm'),status=$('assistantStatus'),chips=$('assistantSuggestions'),language=$('assistantLanguage'),remember=$('assistantRemember'),privacy=$('assistantPrivacy');
@@ -508,7 +508,7 @@
       const a=root.sqlFeedback.analyze(error.message,error.sql||sql,objects);
       lastTutor={title:a.title,explanation:a.explanation,tip:a.tip,candidates:a.candidates||[],correction:typeof a.correction==='string'&&a.correction.length<=250000?a.correction:''};
     }else{
-      if(compatibility.length){lastTutor={title:'Oracle SQL converted',explanation:compatibility.map(c=>c.notes.join(' ')+'\nExecuted SQLite: '+c.executedSql).join('\n').slice(0,8000),tip:'The original SQL remains in the editor. Review the executed SQLite SQL in Results.'};return;}
+      if(compatibility.length){lastTutor={title:'SQL compatibility result',explanation:compatibility.map(c=>c.notes.join(' ')+(c.executedSql?'\nExecuted SQLite: '+c.executedSql:'\nEducational local runtime; no SQLite SQL executed.')).join('\n').slice(0,8000),tip:'Original SQL remains in the editor. Review compatibility details in Results.'};return;}
       const w=root.sqlFeedback.warnings(sql,objects);
       lastTutor=w.length?{title:'Review your SQL',explanation:w.join('\n'),tip:'These are learning hints, not necessarily errors. Your original query and results remain unchanged.'}:null;
     }
@@ -528,7 +528,7 @@
         const newTab=node('button','assistant-open-tab','Open in new query tab');newTab.type='button';
         newTab.onclick=()=>{if(!practiceReady()){msg.textContent='Open the Practice workspace first.';return;}
           const ok=root.sqlWorkspace.openGeneratedQuery(topic.sql,'Assistant SQL');
-          if(ok){focusEditor=true;dialog.close();$('editorToolMessage').textContent='Assistant SQL opened in a separate tab. Review before running.';}
+          if(ok){closeDialog($('query'));$('editorToolMessage').textContent='Assistant SQL opened in a separate tab. Review before running.';}
           else msg.textContent='No new tab available. Copy SQL or close a tab first.';
         };
         actions.append(copy,newTab,msg);section.append(actions);
@@ -568,12 +568,15 @@
     browseButton.addEventListener('click',()=>{if(topicSelect.value)submit(topicSelect.value);});
     refreshTopics();
   }
-  function openDialog(from=open){if($('practicePanel')?.hidden)return;if(!dialog.open){opener=from;focusEditor=false;dialog.showModal();input.focus();}renderContext();}
+  function openDialog(from=open){if($('practicePanel')?.hidden)return;if(!dialog.open){opener=from;dialog.showModal();input.focus();}renderContext();}
   renderHistory();renderChips();renderPrivacy();
   open.addEventListener('click',()=>openDialog());
   $('tutorAskAssistant')?.addEventListener('click',()=>{openDialog($('tutorAskAssistant'));if(dialog.open)submit('Explain last error');});
-  $('assistantClose').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{if(focusEditor){focusEditor=false;$('query').focus();}else (opener?.getClientRects().length?opener:open).focus();});
+  // Restore focus during the close operation, not in the asynchronously queued close event.
+  // Otherwise rapid editor input after closing can be redirected back to the launch button.
+  function closeDialog(target=opener?.getClientRects().length?opener:open){if(!dialog.open)return;dialog.close();target?.focus();}
+  $('assistantClose').addEventListener('click',()=>closeDialog());
+  dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});
   $('assistantClear').addEventListener('click',()=>{exchanges=[];putStored(KEY,null);renderHistory();input.value='';status.textContent='Chat cleared.';renderPrivacy();input.focus();});
   language.addEventListener('change',()=>{persistPrefs();renderChips();});
   remember.addEventListener('change',()=>{persistPrefs();if(remember.checked)saveHistory();else{putStored(KEY,null);renderPrivacy();}});
