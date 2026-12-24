@@ -469,7 +469,7 @@
   const api=Object.freeze({answer:answerWithContext,schemaAnswer,readContext,romanRequest,encodeHistory,decodeHistory,romanTopicCount:Object.keys(romanTopics).length,catalog:Object.freeze(catalog),suggestions:Object.freeze(suggestions),topicCount:topics.length});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   if(!root.document)return;
-  let context=null,lastTutor=null,exchanges=[],opener=null,focusEditor=false,storageOK=true;
+  let context=null,lastTutor=null,exchanges=[],opener=null,storageOK=true;
   const doc=root.document,$=id=>doc.getElementById(id),dialog=$('assistantDialog'),open=$('openAssistant');
   if(!dialog||!open)return;
   const input=$('assistantQuestion'),log=$('assistantLog'),form=$('assistantForm'),status=$('assistantStatus'),chips=$('assistantSuggestions'),language=$('assistantLanguage'),remember=$('assistantRemember'),privacy=$('assistantPrivacy');
@@ -528,7 +528,7 @@
         const newTab=node('button','assistant-open-tab','Open in new query tab');newTab.type='button';
         newTab.onclick=()=>{if(!practiceReady()){msg.textContent='Open the Practice workspace first.';return;}
           const ok=root.sqlWorkspace.openGeneratedQuery(topic.sql,'Assistant SQL');
-          if(ok){focusEditor=true;dialog.close();$('editorToolMessage').textContent='Assistant SQL opened in a separate tab. Review before running.';}
+          if(ok){closeDialog($('query'));$('editorToolMessage').textContent='Assistant SQL opened in a separate tab. Review before running.';}
           else msg.textContent='No new tab available. Copy SQL or close a tab first.';
         };
         actions.append(copy,newTab,msg);section.append(actions);
@@ -568,12 +568,15 @@
     browseButton.addEventListener('click',()=>{if(topicSelect.value)submit(topicSelect.value);});
     refreshTopics();
   }
-  function openDialog(from=open){if($('practicePanel')?.hidden)return;if(!dialog.open){opener=from;focusEditor=false;dialog.showModal();input.focus();}renderContext();}
+  function openDialog(from=open){if($('practicePanel')?.hidden)return;if(!dialog.open){opener=from;dialog.showModal();input.focus();}renderContext();}
   renderHistory();renderChips();renderPrivacy();
   open.addEventListener('click',()=>openDialog());
   $('tutorAskAssistant')?.addEventListener('click',()=>{openDialog($('tutorAskAssistant'));if(dialog.open)submit('Explain last error');});
-  $('assistantClose').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{if(focusEditor){focusEditor=false;$('query').focus();}else (opener?.getClientRects().length?opener:open).focus();});
+  // Restore focus during the close operation, not in the asynchronously queued close event.
+  // Otherwise rapid editor input after closing can be redirected back to the launch button.
+  function closeDialog(target=opener?.getClientRects().length?opener:open){if(!dialog.open)return;dialog.close();target?.focus();}
+  $('assistantClose').addEventListener('click',()=>closeDialog());
+  dialog.addEventListener('cancel',e=>{e.preventDefault();closeDialog();});
   $('assistantClear').addEventListener('click',()=>{exchanges=[];putStored(KEY,null);renderHistory();input.value='';status.textContent='Chat cleared.';renderPrivacy();input.focus();});
   language.addEventListener('change',()=>{persistPrefs();renderChips();});
   remember.addEventListener('change',()=>{persistPrefs();if(remember.checked)saveHistory();else{putStored(KEY,null);renderPrivacy();}});

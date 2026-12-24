@@ -2,7 +2,7 @@
 
 ## Release scope
 
-Candidate branch: `universal-engine-simple-install`. Published baseline when prepared: `main` at `27a66f5962dd49367328439b8b57a692a9e8f9ad` (v2.3.3). No change to the production branch or existing browser databases is required to test the candidate.
+Candidate branch: `universal-engine-release-final`. Published baseline when prepared: `main` at `27a66f5962dd49367328439b8b57a692a9e8f9ad` (v2.3.3). No change to the production branch or existing browser databases is required to test the candidate.
 
 All supported SQL dialects use the local SQLite engine, not Oracle/MySQL/PostgreSQL/SQL Server servers. Advanced procedural education, session sequences, SQL translation and direct cross-dialect conversion have bounded support. Actual live external server equivalence and physical device installation are not certified. Persistent Oracle sequences, unrestricted PL/SQL/stored routines, full DCL/server administration, and complete SQL grammar parity remain out of scope.
 
@@ -34,3 +34,7 @@ The branch and local/CI test evidence are the release candidate deliverables. Pr
 The v2.4.1 follow-up simplifies native installation, device-specific fallback and direct verified updates. Re-run the acceptance gates on the latest commit; earlier test counts refer to v2.4.0.
 
 Latest v2.4.1 local acceptance: 999 browser checks passed, including the direct install simulation, all update guards, real migration, desktop and Pixel 7 regression; all 57 offline asset hashes verified.
+
+CI follow-up: the assistant close action now restores focus synchronously; regression explicitly checks that a queued close event cannot steal editor focus. WebKit offline suites stop the local origin and independently verify that it is unreachable before reloading from the service worker; Chromium continues to use browser offline emulation. No offline assertions or jobs were removed.
+
+Focus regression reproduced before fix and passed afterward; 37 Assistant browser checks and 125 Chapter 8 checks passed locally.

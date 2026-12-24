@@ -36,7 +36,7 @@ const ready=async p=>{await p.waitForFunction(()=>document.querySelector('#notic
  assert.ok(!(await p.evaluate(()=>classroomRequest('state'))).objects.some(o=>o.name==='TRAINING'));pass('Oracle DDL executes only in isolated sample');
  await p.setViewportSize({width:390,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));pass('Chapter 8 mobile layout has no overflow');
  await p.waitForFunction(()=>document.querySelector('#offlineStatus')?.textContent==='Offline cache ready',null,{timeout:60000});
- await context.setOffline(true);await p.reload();await ready(p);await p.locator('#bookDetails summary').first().click();await select(24);await p.locator('#bookSolution').click();assert.match(await p.locator('#bookSolutionText').textContent(),/> ALL/);
+ await require('./offline-origin.cjs').disconnect(context,server,p);await p.reload();await ready(p);await p.locator('#bookDetails summary').first().click();await select(24);await p.locator('#bookSolution').click();assert.match(await p.locator('#bookSolutionText').textContent(),/> ALL/);
  await p.locator('#bookRun').click();await p.waitForFunction(()=>document.querySelector('#bookFeedback').querySelector('table'));assert.equal(await p.locator('#bookFeedback .lesson-error').count(),0);pass('Chapter 8 Oracle solution and output remain available offline');
  assert.deepEqual(errors,[]);pass('No browser JavaScript errors');console.log('TOTAL '+n+' PASS');
- }catch(e){console.error(e);process.exitCode=1}finally{if(context)await context.close();if(browser)await browser.close();server.close()}})();
+ }catch(e){console.error(e);process.exitCode=1}finally{if(context)await context.close();if(browser)await browser.close();if(server.listening)server.close()}})();
