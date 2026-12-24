@@ -1,6 +1,6 @@
-# SQL Classroom by Ateliq — v2.4.0 release candidate
+# SQL Classroom by Ateliq — v2.4.1 release candidate
 
-Learn SQL from the first SELECT to advanced queries, completely offline after the app files have been verified. The live student app is at https://oneproblemtools.github.io/sql-classroom/; this development branch is the prepared **v2.4.0 candidate**, not the currently published version.
+Learn SQL from the first SELECT to advanced queries, completely offline after the app files have been verified. The live student app is at https://oneproblemtools.github.io/sql-classroom/; this development branch is the prepared **v2.4.1 candidate**, not the currently published version.
 
 ## What's included
 
@@ -30,3 +30,7 @@ When moving from the published v2.3.3, finish transactions, save/export importan
 Ctrl+Space: suggestions; arrows: navigate; Enter/Tab: insert; Esc: close; Ctrl+Enter: execute; Ctrl+M: switch Tab indentation/focus behaviour.
 
 Prepared by Muhammad Asif. Developed by Ateliq.
+
+### Simple installation and updates
+
+Click **Install app** once. Supported browsers open their native install prompt; other browsers show two steps for the detected device. Installed mode hides the install action. Click **Update now** when available: the app verifies files and safely saves drafts before reloading. Finish open transactions and close other app windows if requested. No reinstall or clearing site data is needed.

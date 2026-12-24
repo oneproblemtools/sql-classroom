@@ -1,8 +1,8 @@
-# v2.4.0 release candidate — deployment checklist
+# v2.4.1 release candidate — deployment checklist
 
 ## Release scope
 
-Candidate branch: `universal-engine-turn8`. Published baseline when prepared: `main` at `27a66f5962dd49367328439b8b57a692a9e8f9ad` (v2.3.3). No change to the production branch or existing browser databases is required to test the candidate.
+Candidate branch: `universal-engine-simple-install`. Published baseline when prepared: `main` at `27a66f5962dd49367328439b8b57a692a9e8f9ad` (v2.3.3). No change to the production branch or existing browser databases is required to test the candidate.
 
 All supported SQL dialects use the local SQLite engine, not Oracle/MySQL/PostgreSQL/SQL Server servers. Advanced procedural education, session sequences, SQL translation and direct cross-dialect conversion have bounded support. Actual live external server equivalence and physical device installation are not certified. Persistent Oracle sequences, unrestricted PL/SQL/stored routines, full DCL/server administration, and complete SQL grammar parity remain out of scope.
 
@@ -26,7 +26,11 @@ All supported SQL dialects use the local SQLite engine, not Oracle/MySQL/Postgre
 1. Verify the current remote main SHA and candidate SHA. Open a pull request against main, review differences and test runs. Do not overwrite unrelated changes or force-push.
 2. Merge only after approval and green acceptance gates; let GitHub Pages publish from the configured source. Check the deployed HTML release number and exact cached-asset integrity. If web assets are not deployed consistently, stop and correct them.
 3. Keep the previous release commit reachable. Do not publish a native Windows ZIP unless that separate edition has been rebuilt and tested.
-4. For a user on v2.3.3: finish any open transaction, save work, wait for the update, close all app windows, reopen, confirm v2.4.0 and Offline cache ready. Verify saved workspaces/drafts. Do not clear storage, uninstall the PWA or import a replacement database as an update step.
+4. For a user on v2.3.3: finish any open transaction, save work, wait for the update, close all app windows, reopen, confirm v2.4.1 and Offline cache ready. Verify saved workspaces/drafts. Do not clear storage, uninstall the PWA or import a replacement database as an update step.
 5. If rollback is necessary, use a reviewed revert/forward fix with a coherent asset manifest and verify offline data; do not erase user data or force-reset main.
 
 The branch and local/CI test evidence are the release candidate deliverables. Production publication is a separate owner-authorized decision.
+
+The v2.4.1 follow-up simplifies native installation, device-specific fallback and direct verified updates. Re-run the acceptance gates on the latest commit; earlier test counts refer to v2.4.0.
+
+Latest v2.4.1 local acceptance: 999 browser checks passed, including the direct install simulation, all update guards, real migration, desktop and Pixel 7 regression; all 57 offline asset hashes verified.

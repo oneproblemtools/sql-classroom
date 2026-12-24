@@ -118,6 +118,10 @@ jobs:
         run: |
           node qa/editor-conversion-ui.test.cjs
           node qa/workspace-redesign.test.cjs
+      - name: Verify simple install flow
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: node qa/install-flow.cjs
       - name: Verify responsive layout, installation and theme
         if: matrix.browser == 'chromium'
         run: node qa/final-ui.cjs

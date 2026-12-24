@@ -12,22 +12,23 @@
  function updateState(){
   if(restarting)return;
   const waiting=registration?.waiting,installing=registration?.installing;
-  text(update,waiting?'Update ready. Use Update & restart, or close all app windows and reopen.':installing?'Downloading and verifying app update…':'No downloaded update waiting.');
+  text(update,waiting?'A new version is ready.':installing?'Downloading and verifying app update…':'No downloaded update waiting.');
   $('updateReady').hidden=!waiting;
   $('updateAction').hidden=!waiting;
+  $('updateRestart').textContent='Update now';
  }
  async function restartUpdate(){
   if(restarting||!registration?.waiting)return;
   const button=$('updateRestart'),message=$('updateReadyMessage');
   if(!window.sqlUpdateGate?.()||!window.sqlWorkspace?.canSwitch?.()){
-   text(message,'Wait for current work to finish, and save or export any unsaved drafts before restarting.');return;
+   text(message,'Finish current work and save or export any unsaved drafts. Then try again.');button.textContent='Try again';return;
   }
-  restarting=true;restartWorker=registration.waiting;button.disabled=true;
-  text(message,'Checking database, saved drafts and the downloaded update.');
+  restarting=true;restartWorker=registration.waiting;button.disabled=true;button.textContent='Updating...';$('closeSettings').disabled=true;
+  text(message,'Saving your work and checking the update...');
   let locked=false,activationRequested=false;
   function abort(error){
    clearTimeout(activationTimer);if(locked)window.sqlUpdateClient?.cancel();restarting=false;restartWorker=null;
-   button.disabled=false;updateState();text(message,error.message||String(error));
+   button.disabled=false;$('closeSettings').disabled=false;updateState();button.textContent='Try again';text(message,error.message||String(error));
   }
   try{
    if(!window.sqlUpdateClient)throw Error('Database not ready. Wait and retry.');
@@ -40,12 +41,12 @@
    activationRequested=true;
    const result=await workerMessage(restartWorker,'activate-update');
    if(!result.accepted)throw Error('Update activation was not accepted.');
-   text(message,'Update verified. Restarting.');
+   text(message,'Update ready. Restarting...');
    // Controller change can arrive before the reply. Only reload for the exact
    // verified worker, never on an unrelated background activation.
    if(navigator.serviceWorker.controller===restartWorker){location.reload();return;}
-   activationTimer=setTimeout(()=>{if(navigator.serviceWorker.controller===restartWorker){location.reload();}else text(message,'Activation pending. Close all app windows and reopen; database actions remain locked for safety.')},20000);
-  }catch(error){if(navigator.serviceWorker.controller===restartWorker){location.reload();return;}if(activationRequested&&!error.workerRejected){text(message,'Activation status uncertain. Close all app windows and reopen; database actions remain locked for safety.');return;}abort(error)}
+   activationTimer=setTimeout(()=>{if(navigator.serviceWorker.controller===restartWorker){location.reload();}else {text(message,'Close the app and reopen it to finish updating. Your saved data is safe.');$('closeSettings').disabled=false;}},20000);
+  }catch(error){if(navigator.serviceWorker.controller===restartWorker){location.reload();return;}if(activationRequested&&!error.workerRejected){text(message,'Close the app and reopen it to finish updating. Your saved data is safe.');$('closeSettings').disabled=false;return;}abort(error)}
  }
  async function verify(repair=false){
   if(checking)return;checking=true;$('verifyOffline').disabled=true;
@@ -78,13 +79,14 @@
  $('checkUpdates').onclick=checkUpdate;
  $('protectStorage').onclick=async()=>{try{if(typeof navigator.storage?.persist==='function')await navigator.storage.persist()}catch{}await storageInfo()};
  const settings=$('settingsDialog');let opener=null;
- function openSettings(from){opener=from;if(!settings.open)settings.showModal();storageInfo();updateState();if(from===$('updateAction'))$('updateReady').focus();}
+ function openSettings(from){opener=from;const quick=from===$('updateAction');settings.classList.toggle('quick-update',quick);$('settingsHeading').textContent=quick?'Update SQL Classroom':'Settings';if(!settings.open)settings.showModal();if(!quick)storageInfo();updateState();if(quick){$('updateReady').focus();restartUpdate();}}
  $('updateReady').tabIndex=-1;
  $('updateRestart').onclick=restartUpdate;
  $('openSettings').onclick=()=>openSettings($('openSettings'));
  $('updateAction').onclick=()=>openSettings($('updateAction'));
  $('closeSettings').onclick=()=>settings.close();
- settings.addEventListener('close',()=>{(opener&&!opener.hidden?opener:$('openSettings')).focus();opener=null;});
+ settings.addEventListener('cancel',e=>{if(restarting&&$('closeSettings').disabled)e.preventDefault()});
+ settings.addEventListener('close',()=>{settings.classList.remove('quick-update');$('settingsHeading').textContent='Settings';(opener&&!opener.hidden?opener:$('openSettings')).focus();opener=null;});
  window.addEventListener('online',()=>{verify();checkUpdate()});window.addEventListener('offline',()=>verify());
  if(!('serviceWorker' in navigator)){text(status,'Offline cache unavailable');text(detail,'This browser does not support service workers.');$('checkUpdates').disabled=true;$('verifyOffline').disabled=true;return}
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(restarting&&navigator.serviceWorker.controller===restartWorker){clearTimeout(activationTimer);location.reload();return;}verify()});

@@ -29,7 +29,7 @@ const message=(p,pattern)=>p.waitForFunction(pattern=>document.querySelector('#u
  await p.locator('#query').fill('SELECT v FROM update_probe;');
  next=true;await p.locator('#openSettings').click();await p.locator('#checkUpdates').click();await p.locator('#updateRestart').waitFor({timeout:60000});pass('verified next version exposes real restart button');
  assert.equal((await run(p,"BEGIN; INSERT INTO update_probe VALUES ('uncommitted');")).error,null);
- await p.locator('#updateRestart').click();await message(p,'COMMIT or ROLLBACK');assert.equal((await p.evaluate(()=>classroomRequest('state'))).transaction,true);pass('open transaction prevents activation');
+ await p.locator('#closeSettings').click();await p.locator('#updateAction').click();await message(p,'COMMIT or ROLLBACK');assert.ok(await p.locator('#settingsDialog.quick-update').isVisible());assert.equal((await p.evaluate(()=>classroomRequest('state'))).transaction,true);pass('open transaction prevents activation');
  assert.equal((await run(p,'ROLLBACK;')).error,null);
  // Prevent draft persistence temporarily, exercise actual storage safeguard.
  await p.locator('#closeSettings').click();
@@ -48,7 +48,7 @@ const message=(p,pattern)=>p.waitForFunction(pattern=>document.querySelector('#u
  await c.setOffline(false);
  const repair=await p.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return new Promise((res,rej)=>{const m=new MessageChannel(),timer=setTimeout(()=>rej(Error('repair timeout')),45000);m.port1.onmessage=e=>{clearTimeout(timer);res(e.data)};r.waiting.postMessage({type:'offline-repair'},[m.port2])})});
  assert.deepEqual(repair.missing,[]);pass('waiting cache repair succeeds online');
- await c.setOffline(true);await p.locator('#updateRestart').click();
+ await p.locator('#closeSettings').click();await c.setOffline(true);await p.locator('#updateAction').click();
  await p.waitForFunction(v=>document.querySelector('meta[name=classroom-version]')?.content===v,nextVersion,{timeout:60000});
  await ready(p);await p.waitForFunction(()=>document.querySelector('#offlineStatus')?.textContent==='Offline cache ready',null,{timeout:60000});
  assert.equal(await p.locator('#query').inputValue(),'SELECT v FROM update_probe; -- preserved draft');
